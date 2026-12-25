@@ -14,6 +14,7 @@ Pulse welcomes small, testable improvements. Use the bug form for failures and t
 
 | Area | Command |
 | --- | --- |
+| Pulse 2 terminal | `make terminal-check` with SQLite 3.38+ and Python 3.9+ |
 | Sensor driver and feature encoders | `make sense-test` and optionally `make sense-arm` |
 | Inspector and format model | `make mini && node tests/sense.cjs && node tools/train_route.cjs --check` |
 | Portable chat and its small profile | `make chat-test` |
@@ -22,7 +23,7 @@ Pulse welcomes small, testable improvements. Use the bug form for failures and t
 | Browser and reference tests | `make data && make webtest` |
 | Sync, paging and offline mobile relaunch | `npm run test:cloud` |
 
-Use Node 24, Python 3.9 or newer, Make, a C99 compiler and Zig 0.13.0. Install browser dependencies with `npm ci --ignore-scripts` and `npx playwright install chromium`. On Linux the browser may need OS libraries. The CI workflow installs them. Character model training needs NumPy. The format classifier trains with Node alone. Normal tests use simulated research services. Tests ending in `-live.cjs` are opt-in integration checks with their own prerequisites.
+The terminal build needs only a C99 compiler, SQLite development headers, Python and Make. For all browser editions use Node 24, Python 3.9 or newer, Make, a C99 compiler and Zig 0.13.0. Install browser dependencies with `npm ci --ignore-scripts` and `npx playwright install chromium`. On Linux the browser may need OS libraries. The CI workflow installs them. Character model training needs NumPy. The format classifier trains with Node alone. Normal tests use simulated research services. Tests ending in `-live.cjs` are opt-in integration checks with their own prerequisites.
 
 ## Review expectations
 

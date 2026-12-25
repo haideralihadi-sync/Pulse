@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0
+
+- Run the native terminal assistant with `pulse`. Install for one account with `make install`.
+- Learn local facts, retain short-term context, show evidence, detect conflicts and ask about uncertain patterns.
+- Track goals and ordered prerequisites. Save chat memory, labels and observations in owner-only local SQLite storage.
+- Inspect samples and run the compact attention classifier without a browser. Use the Mac archive and optional bilingual Quran database offline.
+- Include native integration tests, a latency benchmark and [design notes](docs/BRAIN.md).
+
 ## 1.5.0
 
 - Inspect and teach examples of images, audio, text, code, raw bytes, bits and number sequences locally. See the [guide](docs/INSPECT.md).

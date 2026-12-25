@@ -1,0 +1,221 @@
+#define _POSIX_C_SOURCE 200809L
+#include "pulse.h"
+#include <unistd.h>
+#include <sys/stat.h>
+#include <errno.h>
+#include <time.h>
+
+static void fatal(sqlite3 *db) {
+    fprintf(stderr,"Pulse storage error · %s\n",sqlite3_errmsg(db));exit(1);
+}
+void run(sqlite3 *db,const char *sql) {
+    if (sqlite3_exec(db,sql,NULL,NULL,NULL)!=SQLITE_OK) fatal(db);
+}
+sqlite3_stmt *query(sqlite3 *db,const char *sql,const char *a,const char *b,const char *c) {
+    sqlite3_stmt *q=NULL;
+    if (sqlite3_prepare_v2(db,sql,-1,&q,NULL)!=SQLITE_OK) fatal(db);
+    const char *args[]={a,b,c};
+    for (int i=0;i<3;i++) if (args[i] && sqlite3_bind_text(q,i+1,args[i],-1,SQLITE_TRANSIENT)!=SQLITE_OK) fatal(db);
+    return q;
+}
+int step(sqlite3_stmt *q) {
+    int status=sqlite3_step(q);
+    if (status!=SQLITE_ROW && status!=SQLITE_DONE) fatal(sqlite3_db_handle(q));
+    return status;
+}
+void finish(sqlite3_stmt *q) {
+    if (!sqlite3_stmt_readonly(q) && sqlite3_column_count(q)==0) while (step(q)==SQLITE_ROW) {}
+    sqlite3 *db=sqlite3_db_handle(q);
+    if (sqlite3_finalize(q)!=SQLITE_OK) fatal(db);
+}
+char *trim(char *s) {
+    while (isspace((unsigned char)*s)) s++;
+    size_t n=strlen(s);
+    while (n && isspace((unsigned char)s[n-1])) s[--n]=0;
+    return s;
+}
+void clean_print(const char *s) {
+    if (s) for (;*s;s++) putchar((unsigned char)*s<32||*s==127?' ':(unsigned char)*s);
+}
+
+static void initialize(pulse *p) {
+    const char *home=getenv("HOME"),*custom=getenv("PULSE_HOME");
+    char path[1200]=":memory:";
+    umask(0077);
+    if (!p->temporary) {
+        if (!home&&!custom) {fputs("Set HOME or PULSE_HOME.\n",stderr);exit(1);}
+        int n=custom?snprintf(p->dir,sizeof p->dir,"%s",custom):snprintf(p->dir,sizeof p->dir,"%s/.pulse-v2",home);
+        struct stat st;
+        if (n<1||n>=(int)sizeof p->dir||(mkdir(p->dir,0700)&&errno!=EEXIST)||
+          lstat(p->dir,&st)||!S_ISDIR(st.st_mode)||st.st_uid!=getuid()||(st.st_mode&0077)) {
+            fputs("Use an owner-only Pulse data directory (mode 0700).\n",stderr);exit(1);
+        }
+        snprintf(path,sizeof path,"%s/memory.db",p->dir);
+    }
+    if (sqlite3_libversion_number()<3038000) {fputs("SQLite 3.38 or later required.\n",stderr);exit(1);}
+    if (sqlite3_open_v2(path,&p->db,SQLITE_OPEN_READWRITE|SQLITE_OPEN_CREATE|SQLITE_OPEN_NOFOLLOW,NULL)!=SQLITE_OK) fatal(p->db);
+    sqlite3_busy_timeout(p->db,2500);
+    run(p->db,"PRAGMA trusted_schema=OFF;PRAGMA foreign_keys=ON;PRAGMA cache_size=-384;"
+        "CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY,data BLOB);"
+        "CREATE TABLE IF NOT EXISTS fact(id INTEGER PRIMARY KEY AUTOINCREMENT,subject TEXT COLLATE NOCASE,rel TEXT,object TEXT COLLATE NOCASE,"
+        "polarity INTEGER,seen INTEGER DEFAULT 1,reviews INTEGER DEFAULT 0,due INTEGER DEFAULT 0,UNIQUE(subject,rel,object,polarity));"
+        "CREATE TABLE IF NOT EXISTS task(name TEXT PRIMARY KEY COLLATE NOCASE,done INTEGER DEFAULT 0,active INTEGER DEFAULT 0);"
+        "CREATE TABLE IF NOT EXISTS dependency(goal TEXT COLLATE NOCASE REFERENCES task(name),need TEXT COLLATE NOCASE REFERENCES task(name),UNIQUE(goal,need));"
+        "CREATE TABLE IF NOT EXISTS label(kind INTEGER,name TEXT,model BLOB,UNIQUE(kind,name));"
+        "CREATE INDEX IF NOT EXISTS due ON fact(due);"
+        "CREATE VIEW IF NOT EXISTS patterns AS SELECT a.object AS category,b.object AS ability,"
+        "count(DISTINCT CASE WHEN b.polarity=1 THEN a.subject END) AS support,"
+        "count(DISTINCT CASE WHEN b.polarity=-1 THEN a.subject END) AS exceptions "
+        "FROM fact a JOIN fact b ON a.subject=b.subject WHERE a.rel='is' AND a.polarity=1 AND b.rel='can' "
+        "AND NOT EXISTS(SELECT 1 FROM fact c WHERE c.subject=a.subject AND c.rel='is' AND c.object=a.object AND c.polarity=-1) "
+        "GROUP BY a.object,b.object HAVING support>=2;");
+    reason(p,"/auto-review");
+}
+static void load_chat(pulse *p) {
+    sqlite3_stmt *q=query(p->db,"SELECT data FROM chat WHERE id=1",NULL,NULL,NULL);
+    if (step(q)==SQLITE_ROW) {
+        mc_session s=p->session;
+        if (!mc_import(&p->memory,&p->session,sqlite3_column_blob(q,0),(unsigned)sqlite3_column_bytes(q,0))) {
+            fputs("Unrecognized chat state. Original kept.\n",stderr);exit(1);
+        }
+        p->session=s;
+    }
+    finish(q);
+}
+static void save_chat(pulse *p) {
+    uint8_t buf[MC_BYTES];
+    if (!mc_export(&p->memory,buf,sizeof buf)) {fputs("Cannot encode memory.\n",stderr);exit(1);}
+    sqlite3_stmt *q=query(p->db,"INSERT OR REPLACE INTO chat VALUES(1,?1)",NULL,NULL,NULL);
+    sqlite3_bind_blob(q,1,buf,sizeof buf,SQLITE_TRANSIENT);finish(q);
+}
+static void help(void) {
+    puts("Pulse 2 · terminal only\n"
+    "  Pip is a robin. A robin is a bird. A bird can fly.\n"
+    "  Can Pip fly?     Why?      /facts    /patterns    /forget ID\n"
+    "  /focus           /memory   /review   /ask         /new     /quit\n"
+    "  /goal publish    /needs publish <- test    /done test    /next    /goals\n"
+    "  /search topic    /quran 2:153    /quran patience    /device\n"
+    "  /series 1 2 4 8  /bits 0101      /code TEXT         /text TEXT\n"
+    "  /inspect FILE    /bytes FILE     /rgb FILE          /labels\n"
+    "  /teach LABEL /inspect FILE       /teach LABEL /bits 0101    /unlabel ID\n"
+    "  /forget-chat ID  /status   /help\n"
+    "Run pulse --temporary for a blank, unsaved session. Use pulse --bench to time rule decisions.");
+}
+static void turn(pulse *p,char *line) {
+    char *s=trim(line);
+    if (!*s) return;
+    if (strcasecmp(s,"yes")&&strcasecmp(s,"no")&&strcasecmp(s,"why")&&strcasecmp(s,"why?")&&strcmp(s,"/why"))
+        p->pending_subject[0]=0;
+    for (const char *c=s;*c;c++) if ((unsigned char)*c<32||*c==127) {puts("Control characters rejected.");return;}
+    if (mc_sensitive(s)||!strncasecmp(s,"don't remember ",15)||!strncasecmp(s,"do not remember ",16)) {puts("Skipped sensitive input.");return;}
+    if (strcmp(s,"/why")&&strcasecmp(s,"why")&&strcasecmp(s,"why?")) p->evidence[0]=0;
+    if (!strcmp(s,"/help")) {help();return;}
+    if (!strcmp(s,"/new")) {
+        mc_new(&p->session);memset(p->focus,0,sizeof p->focus);p->evidence[0]=0;
+        puts("New context. Saved memories kept.");return;
+    }
+    if (!strcmp(s,"/status")) {
+        sqlite3_stmt *q=query(p->db,"SELECT (SELECT count(*) FROM fact),(SELECT count(*) FROM label),(SELECT count(*) FROM task WHERE done=0)",NULL,NULL,NULL);
+        if (step(q)==SQLITE_ROW) printf("Pulse %s · %s · %d facts · %d labels · %d unfinished tasks\n",TERM_VERSION,
+            p->temporary?"temporary":"local memory",sqlite3_column_int(q,0),sqlite3_column_int(q,1),sqlite3_column_int(q,2));
+        finish(q);return;
+    }
+    if (!strcmp(s,"/focus")) {
+        for (int i=0;i<4;i++) if (p->focus[i][0]) printf("%d  %s\n",i+1,p->focus[i]);
+        return;
+    }
+    if (!strcmp(s,"/patterns")) {
+        sqlite3_stmt *q=query(p->db,"SELECT category,ability,support,exceptions FROM patterns ORDER BY support DESC LIMIT 20",NULL,NULL,NULL);
+        int found=0;
+        while (step(q)==SQLITE_ROW) {
+            printf("Hypothesis · %s can %s · %d supporting examples · %d exceptions\n",sqlite3_column_text(q,0),
+                sqlite3_column_text(q,1),sqlite3_column_int(q,2),sqlite3_column_int(q,3));found++;
+        }
+        if (!found) puts("I need two distinct members of a class that share an ability.");
+        finish(q);return;
+    }
+    if (!strncmp(s,"/search ",8)) {archive(p,trim(s+8),1);return;}
+    if (!strncmp(s,"/quran ",7)) {scripture(p,trim(s+7));return;}
+    if (!strncasecmp(s,"explain ",8)&&isdigit((unsigned char)s[8])&&strchr(s+8,':')) {scripture(p,trim(s+8));return;}
+    if (inspect(p,s)||plan(p,s)||reason(p,s)) return;
+    load_chat(p);
+    if (!strcmp(s,"/memory")) {
+        for (int i=0;i<MC_SLOTS;i++) if (p->memory.items[i].kind)
+            printf("#%d  %s → %s\n",i,p->memory.items[i].key,p->memory.items[i].kind==MC_GAP?"?":p->memory.items[i].value);
+        return;
+    }
+    if (!strncmp(s,"/forget-chat ",13)) {
+        char *end;
+        long id=strtol(s+13,&end,10);
+        if (*end||id<0||id>=MC_SLOTS||!mc_remove(&p->memory,&p->session,(int)id)) puts("Unknown memory slot.");
+        else {save_chat(p);puts("Removed.");}
+        return;
+    }
+    if (s[0]=='/') {puts("Unknown command. See /help.");return;}
+    p->evidence[0]=0;
+    mc_reply reply;
+    if (strlen(s)>=MC_INPUT||!mc_chat(&p->memory,&p->session,s,&reply)) {puts("Use up to 383 bytes for chat.");return;}
+    if (reply.type!=MC_PRIVATE) save_chat(p);
+    if ((reply.type==MC_UNKNOWN || (reply.type==MC_TALK&&strstr(reply.text,"not sure"))) && archive(p,s,0)) return;
+    puts(reply.text);
+}
+int benchmark(void) {
+    mc_memory m={0};mc_session session={0};mc_reply r;
+    mc_chat(&m,&session,"Pip is a bird. A bird can fly.",&r);
+    const int n=20000;
+    clock_t start=clock();
+    int correct=0;
+    for (int i=0;i<n;i++) {
+        mc_chat(&m,&session,"What can Pip do?",&r);
+        if (strstr(r.text,"fly")) correct++;
+    }
+    double elapsed=(double)(clock()-start)/CLOCKS_PER_SEC;
+    printf("Native chat rule · %d/%d matched · %.2f microseconds per turn CPU time · excludes storage and terminal I/O\n",
+        correct,n,elapsed*1e6/n);
+    return correct!=n;
+}
+static int process(pulse *p,char *s) {
+    if (!strcmp(s,"/quit")||!strcmp(s,"/exit")) return 0;
+    run(p->db,"BEGIN IMMEDIATE");
+    turn(p,s);
+    run(p->db,"COMMIT");
+    return 1;
+}
+int main(int argc,char **argv) {
+    pulse p={0};
+    int i=1;
+    if (argc>1 && !strcmp(argv[1],"--version")) {puts("Pulse " TERM_VERSION);return 0;}
+    if (argc>1 && !strcmp(argv[1],"--help")) {help();return 0;}
+    if (argc>1 && !strcmp(argv[1],"--bench")) return benchmark();
+    if (argc>1 && !strcmp(argv[1],"--device")) {device();return 0;}
+    if (argc>1 && !strcmp(argv[1],"--temporary")) {p.temporary=1;i++;}
+    char line[LINE]={0};
+    if (i<argc && !strncmp(argv[i],"--",2)) {help();return 2;}
+    initialize(&p);
+    if (i<argc) {
+        for (;i<argc;i++) {
+            if (strlen(argv[i])+strlen(line)+2>sizeof line) {fputs("Input too long.\n",stderr);return 2;}
+            if (*line) strcat(line," ");
+            strcat(line,argv[i]);
+        }
+        process(&p,line);
+    } else {
+        int tty=isatty(0);
+        if (tty) {
+            printf("Pulse %s · %s · /help for commands · /quit to exit\n",TERM_VERSION,p.temporary?"temporary":"offline terminal");
+            plan(&p,"/next");
+        }
+        while (1) {
+            if (tty) {fputs("\nYou › ",stdout);fflush(stdout);}
+            if (!fgets(line,sizeof line,stdin)) break;
+            if (!strchr(line,'\n')&&!feof(stdin)) {
+                int c;while ((c=getchar())!='\n'&&c!=EOF) {}
+                puts("Input too long.");continue;
+            }
+            line[strcspn(line,"\r\n")]=0;
+            if (!process(&p,trim(line))) break;
+        }
+    }
+    sqlite3_close(p.db);
+    return ferror(stdin)?1:0;
+}

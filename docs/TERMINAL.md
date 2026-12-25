@@ -1,0 +1,100 @@
+# Pulse 2 terminal manual
+
+Build with `make terminal`. Run `./build/pulse-terminal` or install with `make install`. This installs a native executable as `~/.local/bin/pulse` and a checksum receipt next to it. The installer refuses to replace a different executable. No browser, daemon, GPU or inference service is needed. The native executable links the system SQLite library, plus ImageIO and CoreGraphics on macOS. A build needs Make, Python 3.9+, SQLite 3.38+ development headers and a C99 compiler. JavaScript and Python runtimes are unnecessary for chat.
+
+## Starting and saving
+
+| Invocation | Behavior |
+| --- | --- |
+| `pulse` | Interactive session. Use `/quit` or Ctrl-D to exit. |
+| `pulse --temporary` | Isolated in-memory session. No access to saved facts, the research archive or the study pack. Explicit file inspection still reads the specified file. |
+| `pulse 'Can Pip fly?'` | One turn with local persistence. Shell history can retain the argument. |
+| `pulse --device` | Report CPU and memory information exposed by the OS. |
+| `pulse --bench` | Time the in-memory rule test. |
+| `pulse --version` | Print the native version. |
+
+Normal mode creates `~/.pulse-v2/memory.db` in a private directory. The database contains facts, learned word associations, pending chat questions, tasks, feature summaries and labels. It does not retain a full transcript. The database is unencrypted. Avoid entering secrets. The sensitive-input filter recognizes only some phrases. Custom `PULSE_HOME` paths must be real, owner-only directories. Back up the directory while Pulse is closed. You can remove the installed binary and its checksum receipt without deleting your data.
+
+The original browser data remains in the original browser profile. The terminal starts with separate personal memory. The installed Mac public research archive remains available read-only.
+
+## Chat and reasoning
+
+```text
+Pip is a robin. A robin is a bird. A bird can fly.
+Can Pip fly?
+Why?
+Pip cannot fly.
+Can it fly?
+```
+
+The first answer follows three observations. The second uses a direct exception. If you then say “Pip can fly”, two direct observations conflict. Pulse will point out that conflict. Check `/facts` and remove the erroneous observation by ID with `/forget 4` if 4 is the one you meant. The next query recomputes the path. The ID numbers depend on your own history.
+
+Use short sentences in the forms “X is a Y”, “X is not a Y”, “X can Z” or “X cannot Z”. Ask “Is X a Y?”, “What can X do?” or “Can X Z?”. Subjects, categories and abilities are limited to 79 bytes each. The graph uses lowercase ASCII matching. Each command line holds at most 2,046 bytes and ordinary chat is limited to 383 bytes. A period followed by whitespace separates graph statements. Use one kind of statement per turn.
+
+- `/focus` shows the current four-subject context. `/new` discards that context without deleting persistent observations.
+- `/why` shows the graph evidence for the last inference. `/facts` lists the most recent 50 direct graph observations.
+- `/memory` shows separate short chat memories such as “My name is Ada.” Remove one with `/forget-chat ID`.
+- Ask “What is 15% of 240?” for a calculation. Try “Ride 2 = 9. Ride 4 = 15. Ride 6 = 21.” followed by “What is Ride 10?” for a rule inferred by the chat engine.
+
+### Test a generalization
+
+Start a blank session with `pulse --temporary` and enter the following.
+
+```text
+A robin is a bird. A robin can fly.
+A crow is a bird. A crow can fly.
+A penguin is a bird.
+/patterns
+/ask
+Why?
+no
+Can a penguin fly?
+```
+
+Pulse can use two distinct examples to ask about a third member. An immediate “yes” or “no” after the hypothesis or its explanation creates a direct observation. The answer changes the exception count. A hypothesis does not certify a fact. `/review` advances review dates for due observations. The same bounded maintenance runs at startup. Review never adds evidence or changes a label.
+
+## Plan a goal
+
+```text
+/goal publish
+/needs publish <- verify
+/needs verify <- build
+/next
+/done build
+/done verify
+/done publish
+/goals
+```
+
+Pulse chooses the first unfinished prerequisite, explains its dependency chain and advances when you mark a step complete. Plans survive restarts. `/goal NAME` focuses or reopens a task. `/goals` lists tasks. The planner rejects cycles. It never runs shell commands or performs external actions. Task names include spaces and may contain up to 79 bytes.
+
+## Inspect and teach
+
+| Input | Examples |
+| --- | --- |
+| Bit or number sequences | `/bits 01010101`, `/series 2 4 8 16`, `What comes next 1, 4, 9, 16?` |
+| Explicit label | `/teach cycle /bits 01` then `/bits 01010101` |
+| Text or code | `/text A train crosses a bridge`, `/code def double(x): return x*2` |
+| Small local files | `/inspect /path/to/input.wav`, `/bytes /path/to/sample.bin` |
+| Image | `/teach sky /inspect /path/to/sky.png`, `/inspect /path/to/photo.jpg` on macOS |
+| Raw color data | `/rgb /path/to/sample.rgb` for exactly 192 row-major RGB bytes |
+| Label memory | `/labels`, `/unlabel ID` |
+
+Use a single word for the label. File paths in the interactive prompt are literal, including spaces. Use absolute paths or paths relative to the current working directory. A tilde or a shell variable is not expanded. The file limit is 4 MiB. Text, code and raw byte analysis use the first 16 KiB. The native attention model sees the first 128 tokens from up to 4,096 bytes and approximates non-ASCII token boundaries. File contents are data only. Numeric series can have up to 128 values. The local prototype store holds up to 32 labels across formats. Each prototype is 67 bytes before metadata, database and runtime overhead.
+
+Audio support covers the first two seconds of mono or stereo PCM WAV at 8–96 kHz, 8 or 16 bits. The program does not record a microphone, transcribe speech, identify songs or run code. Image and audio comparisons depend on your labeled examples. Photos with similar colors can match despite showing different objects. See [the design notes](DESIGN.md).
+
+## Offline sources
+
+Use `/search photosynthesis` to read previously collected public evidence in `~/Library/Application Support/Pulse/library.sqlite3`. Set `PULSE_ARCHIVE` to another compatible archive if needed. Some ordinary unanswered questions also try that local index. This lookup uses English search terms. Excerpts are unverified. The earlier [Mac collector](BACKGROUND.md) is independent of terminal sessions and has its own network settings. The terminal makes no outbound research requests.
+
+Run `make data && make terminal-study` from the source tree to install the optional verified bilingual database. The first target needs internet for any missing inputs. Try `/quran 2:153` for a reference or `/quran patience` for up to six phrase matches. The source text and Pickthall translation have [separate terms](../NOTICE.md). The terminal provides direct lookup and does not generate religious interpretations.
+
+## Test and measure
+
+```sh
+make terminal-check
+python3 tools/benchmark_terminal.py
+```
+
+[Architecture and research](BRAIN.md) documents evaluation scope. To uninstall the program, remove only the installed `~/.local/bin/pulse` and `~/.local/bin/.pulse-receipt` from your account. Keep `~/.pulse-v2` if you want to preserve your memory and study pack.

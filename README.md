@@ -1,22 +1,51 @@
-![Pulse v1.5](docs/assets/pulse.svg)
+![Pulse 2](docs/assets/pulse.svg)
 
-# Pulse 1.5
+# Pulse 2 · Native terminal assistant
 
-[![Test](https://github.com/haideralihadi-sync/Pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/haideralihadi-sync/Pulse/actions/workflows/ci.yml)
+[![Tests](https://github.com/haideralihadi-sync/Pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/haideralihadi-sync/Pulse/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/code-MIT-176448)](LICENSE)
-[![Contributions](https://img.shields.io/badge/contributions-welcome-176448)](CONTRIBUTING.md)
 
-Pulse is an offline-first learning assistant for your browser, terminal and small devices. Teach it a fact, correct a prediction, or look up an earlier lesson without sending the conversation to a server. The C99 core needs no heap. The browser adds a 7,632-byte character model, an adaptive layer, local search and optional web research.
+Pulse learns from examples on your computer. Give it a few facts, ask how it arrived at an answer, or teach it a sound or bit pattern. It can propose a hypothesis, ask for a missing observation and pick the next step in a goal. The terminal program runs offline with native C and SQLite. It never needs a browser or a service account.
 
-[Run Pulse](#run-pulse) · [Self-host and sync](docs/SELF_HOSTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md) · [Changes](CHANGELOG.md)
+[Terminal manual](docs/TERMINAL.md) · [Design and brain research](docs/BRAIN.md) · [Architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-## Try Pulse 1.5
+## Install
+
+On macOS or Linux use a C99 compiler, Make, SQLite 3.38+ development files and Python 3.9+ for building. On macOS use the Command Line Tools. On Ubuntu 24.04 the packages are `build-essential libsqlite3-dev python3`.
+
+```sh
+git clone https://github.com/haideralihadi-sync/Pulse.git
+cd Pulse
+make terminal-test
+make install
+~/.local/bin/pulse
+```
+
+If `~/.local/bin` is on your PATH, type `pulse` from any directory. Use `pulse --temporary` to try it without saving. Try these lines in the same conversation.
+
+```text
+Pip is a robin. A robin is a bird. A bird can fly.
+Can Pip fly?
+Why?
+Pip cannot fly.
+Can Pip fly?
+/series 2 4 8 16
+/goal share a build
+/needs share a build <- run tests
+/next
+```
+
+The second answer uses the direct exception. Change the facts with `/facts` and `/forget ID`. Use `/help` for all commands. For the optional Quran pack, run `make data && make terminal-study` once and ask `/quran 2:153`. Study data has [separate terms](NOTICE.md).
+
+Pulse uses a limited grammar, explicit connections and small classifiers. It can be wrong. It has no general language model and makes no human-level performance claim. Local memory is unencrypted. Avoid private secrets. The optional, independently installed research worker has its own [controls](docs/BACKGROUND.md).
+
+## Earlier browser and embedded tools
 
 Build offline chat with `make mini` and open `dist/Pulse-Chat.html` in a browser. Choose **Inspect** and paste `2, 4, 8, 16`. Try a small photo or a two-second sound, give the sample a label and compare another example. Ask `/device` for a local capability report.
 
 The [inspection guide](docs/INSPECT.md) covers all seven formats, microphone controls, the C API and sensor example. The [research notes](docs/DESIGN.md) explain the attention model and its measured limits. The repository includes the self-hosting files. No account or hosted service is required for local use.
 
-## Run Pulse
+## Standalone C chat library
 
 With Make and a C99 compiler installed, run the following in a terminal.
 

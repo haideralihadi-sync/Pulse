@@ -136,8 +136,8 @@ background-test:
 
 .PHONY: sense sense-test sense-arm train-route
 sense: build/pulse-sense
-build/pulse-sense: src/sense.c include/pulse_sense.h src/sense_cli.c | build
-	$(CC) $(FLAGS) $(CFLAGS) src/sense.c src/sense_cli.c -o $@
+build/pulse-sense: src/sense.c include/pulse_sense.h src/device.c src/sense_cli.c | build
+	$(CC) $(FLAGS) $(CFLAGS) src/sense.c src/device.c src/sense_cli.c -o $@
 
 build/sense.wasm: src/sense.c include/pulse_sense.h web/sense_bridge.c | build
 	$(WCC) -c src/sense.c -o build/sense.o
@@ -157,3 +157,26 @@ sense-arm: | build
 
 train-route:
 	node tools/train_route.cjs
+
+TERMINAL_SRC = src/terminal/main.c src/terminal/reason.c src/terminal/plan.c src/terminal/inspect.c src/terminal/knowledge.c src/sense.c src/device.c src/chat.c
+TERMINAL_LIBS = -lsqlite3 -lm
+ifeq ($(shell uname -s),Darwin)
+TERMINAL_LIBS += -framework CoreFoundation -framework CoreGraphics -framework ImageIO
+endif
+.PHONY: terminal terminal-test terminal-study install
+terminal: build/pulse-terminal
+build/route.h: tools/route_header.py models/Route.bin web/route.js | build
+	$(PYTHON) tools/route_header.py
+build/pulse-terminal: $(TERMINAL_SRC) src/terminal/pulse.h include/pulse_sense.h include/pulse_chat.h build/route.h | build
+	$(CC) $(FLAGS) $(CFLAGS) -Ibuild $(TERMINAL_SRC) $(TERMINAL_LIBS) -o $@
+terminal-test: terminal
+	$(PYTHON) tests/terminal.py build/pulse-terminal
+terminal-study:
+	$(PYTHON) tools/terminal_study.py
+install: terminal
+	$(PYTHON) tools/install_terminal.py
+
+.PHONY: terminal-check
+terminal-check: terminal-test
+	$(CC) $(FLAGS) -Ibuild -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer $(TERMINAL_SRC) $(TERMINAL_LIBS) -o build/terminal-sanitized
+	$(PYTHON) tests/terminal.py build/terminal-sanitized

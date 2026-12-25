@@ -1,5 +1,27 @@
 # Architecture
 
+## Native terminal in v2
+
+```mermaid
+flowchart LR
+  Command[Terminal input] --> Dispatch[Local dispatcher]
+  Dispatch --> Graph[Observations and evidence paths]
+  Dispatch --> Goal[Prerequisite planner]
+  Dispatch --> Chat[In-memory C99 chat]
+  Dispatch --> Sense[Format and sample encoders]
+  Graph --> Store[(Private SQLite)]
+  Goal --> Store
+  Chat --> Store
+  Sense --> Store
+  Graph --> Questions[Hypotheses and active questions]
+  Dispatch --> Archive[(Local research, read only)]
+  Dispatch --> Study[(Optional verified verses, read only)]
+```
+
+The [terminal](../src/terminal) has no browser runtime and no network request code. Each input is processed in a SQLite transaction. See [the terminal manual](TERMINAL.md) and [research notes](BRAIN.md).
+
+## Earlier browser editions
+
 ```mermaid
 flowchart LR
   Sample[Selected file, clip or paste] --> Router[Format checks and learned attention]

@@ -1,0 +1,39 @@
+#ifndef PULSE_TERMINAL_H
+#define PULSE_TERMINAL_H
+#include <sqlite3.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+#include <stdlib.h>
+#include <strings.h>
+#include <ctype.h>
+#include "pulse_chat.h"
+#include "pulse_sense.h"
+#define TERM_VERSION "2.0.0"
+#define TOPIC 80
+#define LINE 2048
+#define DEPTH 12
+#define NODES 128
+typedef struct {
+    sqlite3 *db;
+    char dir[1024], focus[4][TOPIC], evidence[4096];
+    char pending_subject[TOPIC],pending_action[TOPIC];
+    int temporary;
+    mc_memory memory;
+    mc_session session;
+} pulse;
+sqlite3_stmt *query(sqlite3 *db,const char *sql,const char *a,const char *b,const char *c);
+void run(sqlite3 *db,const char *sql);
+int step(sqlite3_stmt *s);
+void finish(sqlite3_stmt *s);
+char *trim(char *s);
+void clean_print(const char *s);
+void remember_focus(pulse *p,const char *topic);
+int reason(pulse *p,char *s);
+int plan(pulse *p,char *s);
+int inspect(pulse *p,char *s);
+int archive(pulse *p,const char *s,int explicit_request);
+int scripture(pulse *p,const char *s);
+void device(void);
+int benchmark(void);
+#endif
