@@ -2,17 +2,30 @@
 #include "pulse.h"
 #include "reading.h"
 
-static int read_passage(char *q) {
+static void explain(pulse *p,const reading_result *r,int keep) {
+    static const char *const route[]={"none","date","quantity","person or place","cause","general"};
+    if (!r->matched) {
+        snprintf(p->evidence,sizeof p->evidence,"No matching content terms across %d candidate sentences.",r->count);
+        return;
+    }
+    snprintf(p->evidence,sizeof p->evidence,
+        "Reader · %s specialist · %d of %d sentences matched\n"
+        "Verifier score %.3f · cutoff %.3f · %s. Scores are not probabilities.",
+        route[r->route],r->matched,r->count,r->confidence,r->threshold,keep?"returned":"abstained");
+}
+
+static int read_passage(pulse *p,char *q) {
     char *body=strchr(q,'|');
     if (!body) {puts("Use /read QUESTION | PASSAGE");return 1;}
     *body++=0;
-    int start,end;
-    float best;
-    if (!select_sentence(trim(q),body,&start,&end,&best,0)) {
+    reading_result r;
+    int keep=rank_passage(trim(q),body,&r,0);
+    explain(p,&r,keep);
+    if (!keep) {
         puts("I couldn't find enough support in this passage.");return 1;
     }
-    body[end]=0;
-    printf("Possible evidence · your passage\n");clean_print(body+start);puts("");
+    body[r.end]=0;
+    printf("Possible evidence · your passage\n");clean_print(body+r.start);puts("");
     return 1;
 }
 
@@ -43,13 +56,14 @@ static int search_book(pulse *p,const char *question,int automatic) {
         const char *body=(const char*)sqlite3_column_text(stmt,1);
         const char *name=(const char*)sqlite3_column_text(stmt,0);
         if (!name||!body||sqlite3_column_bytes(stmt,1)>65536) continue;
-        int a,b;
-        float s;
-        if (!select_sentence(question,body,&a,&b,&s,automatic?2:1)||s<=best||b-a>=(int)sizeof excerpt) continue;
-        memcpy(excerpt,body+a,(size_t)(b-a));excerpt[b-a]=0;
+        reading_result r;
+        if (!rank_passage(question,body,&r,automatic?2:1)||r.confidence<=best||
+                r.end-r.start>=(int)sizeof excerpt) continue;
+        memcpy(excerpt,body+r.start,(size_t)(r.end-r.start));excerpt[r.end-r.start]=0;
         snprintf(title,sizeof title,"%s",name);
         paragraph=sqlite3_column_int(stmt,2);
-        best=s;
+        best=r.confidence;
+        explain(p,&r,1);
     }
     sqlite3_finalize(stmt);
     sqlite3_close(db);
@@ -63,10 +77,10 @@ static int search_book(pulse *p,const char *question,int automatic) {
 
 int reading(pulse *p,char *line,int automatic) {
     if (automatic) return strchr(line,'?')&&search_book(p,line,1);
-    if (!strncmp(line,"/read ",6)) return read_passage(line+6);
+    if (!strncmp(line,"/read ",6)) return read_passage(p,line+6);
     if (!strncmp(line,"/wiki ",6)) {
         if (!search_book(p,line+6,0))
-            puts("No strong local match. The optional reader index requires make terminal-reader outside temporary mode.");
+            puts("No strong local match. Use /read with a passage or check the optional index outside temporary mode.");
         return 1;
     }
     return 0;

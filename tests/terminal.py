@@ -1,5 +1,6 @@
 """Native integration tests. Use isolated, invented memory and no browser."""
 import os
+import random
 from pathlib import Path
 import json
 import sqlite3
@@ -86,13 +87,52 @@ with tempfile.TemporaryDirectory() as td:
     assert 'support' in chat('/read Where is the key? | A paper clip fell into a bowl.')
     assert 'Use /read' in chat('/read No delimiter')
     assert 'support' in chat('/read what? | ')
+    out = chat('/read When did the library open? | The library opened in 1998. It has a green roof.',
+               '/why', '/read Where is the key? | A paper clip fell into a bowl.', '/why', temporary=True)
+    assert 'date specialist' in out and 'cutoff' in out and 'No matching content' in out, out
+    out = chat('/read Who opened the museum? | Dana opened the museum.', '/new', '/why')
+    assert 'No current evidence trace' in out, out
+    order = ' | Mira is taller than Jo. Leo is shorter than Jo. Sam is shorter than Mira.'
+    out = chat('/think Is Mira taller than Leo?'+order, '/why', '/think Is Leo taller than Mira?'+order,
+               '/think Who is the tallest?'+order, '/why', '/think Who is the shortest?'+order,
+               '/facts', temporary=True)
+    assert 'Yes. Mira is taller than Leo.' in out and 'No. Mira is taller than Leo.' in out, out
+    assert '#2  Jo is taller than Leo.' in out and '#3  Mira is taller than Sam.' in out, out
+    assert 'Mira is the tallest among 4' in out and 'multiple possible answers' in out, out
+    assert 'seen' not in out
+    assert 'No comparison path' in chat('/think Is Jo taller than Sam?'+order)
+    assert 'cycle' in chat('/think Is Ada older than Jo? | Ada is older than Jo. Jo is older than Ada.')
+    assert 'Use /think' in chat('/think Is Jo faster than Ada? | Jo is older than Ada.')
+    assert 'Use /think' in chat('/think Is Jo faster than Ada? | Jo is faster than Ada. Invalid.')
+    assert 'Use /think' in chat('/think no separator')
+    assert 'B is the latest' in chat('/think What is latest? | A is before B. C is before B.')
+    chain = ' '.join(f'x{i} is before x{i+1}.' for i in range(47))
+    out = chat('/think Is x0 before x47? | '+chain, '/why', temporary=True)
+    assert 'Yes.' in out and '#47  x46 is before x47.' in out, out
+    assert 'Use /think' in chat('/think Is x0 before x48? | '+chain+' x47 is before x48.')
+    # Independent oracle: compare a random ordering with shuffled adjacent facts.
+    rng = random.Random(250)
+    cases, expected = [], []
+    for _ in range(100):
+        names = rng.sample(list('ABCDEFGH'), 8)
+        edges = [f'{a} is before {b}.' if rng.randrange(2) else f'{b} is after {a}.'
+                 for a,b in zip(names, names[1:])]
+        rng.shuffle(edges)
+        a,b = rng.sample(names, 2)
+        cases.append(f'/think Is {a} before {b}? | ' + ' '.join(edges))
+        expected.append('Yes.' if names.index(a)<names.index(b) else 'No.')
+    assert [s.split()[0] for s in chat(*cases, temporary=True).splitlines()] == expected
     with sqlite3.connect(t/'state/reader.db') as db:
         db.execute('CREATE VIRTUAL TABLE passages USING fts5(title,body,paragraph UNINDEXED)')
         db.execute('INSERT INTO passages VALUES(?,?,?)',
                    ('Library', 'The town has a park. The library opened in 1998. It has a green roof.', 17))
+        db.execute('INSERT INTO passages VALUES(?,?,?)',
+                   ('Estonia', 'German troops reached the capital Tallinn.', 1))
     out = chat('/wiki When did the library open?')
     assert 'library opened in 1998' in out and 'paragraph 17' in out, out
     assert '1998' not in chat('/wiki When did the library open?',temporary=True)
+    assert 'No strong local match' in chat('/wiki What is the capital of Germany?')
+    assert 'No strong local match' in chat('/wiki what is the capital of germany?')
     with sqlite3.connect(t/'state/study.db') as db:
         db.execute('CREATE TABLE verse(ref TEXT,ar TEXT,en TEXT)')
         db.execute("INSERT INTO verse VALUES('1:1','placeholder','example')")

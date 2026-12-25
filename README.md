@@ -1,6 +1,6 @@
 ![Pulse 2](docs/assets/pulse.svg)
 
-# Pulse 2 · Native terminal assistant
+# Pulse 2.5.0 · Native terminal assistant
 
 [![Tests](https://github.com/haideralihadi-sync/Pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/haideralihadi-sync/Pulse/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/code-MIT-176448)](LICENSE)
@@ -37,15 +37,30 @@ Can Pip fly?
 
 The second answer uses the direct exception. Change the facts with `/facts` and `/forget ID`. Use `/help` for all commands. For the optional Quran pack, run `make data && make terminal-study` once and ask `/quran 2:153`. Study data has [separate terms](NOTICE.md).
 
+## Compare several statements
+
+Use `/think` to check a chain of comparisons without adding facts to memory. In the same session, ask `/why` to inspect the supporting statements.
+
+```text
+/think Who is the tallest? | Mira is taller than Jo. Leo is shorter than Jo.
+/why
+```
+
+Pulse identifies Mira and shows the two comparisons that establish the answer. When two items cannot be ordered, it says so. The [terminal manual](docs/TERMINAL.md) lists supported relations.
+
 ## Read a passage offline
 
-Pulse 2.1 includes a 1,928-byte sentence selector trained on Google Colab. Try a question and a passage in one turn.
+Pulse 2.5 includes a 17,952-byte reader with five specialist heads, a verifier and a learned word table. Try a question and a passage in one turn.
 
 ```sh
 pulse --temporary '/read When did the library open? | The library opened in 1998. It has a green roof.'
 ```
 
 For a separate public index, run `make terminal-reader` once and try `pulse '/wiki What is the capital of France?'`. The 31 MiB index contains historical Wikipedia excerpts. Review the [evaluation and limitations](docs/READER.md) before relying on a match. The optional Colab client is for training only.
+
+## Improve the reader
+
+The [architecture review](docs/ARCHITECTURE-2.5.md) explains what we learned from open-weight models. During training, Pulse finds its own errors against labeled examples, tries updates and retains the checkpoint that passes a separate evaluation. The training loop improved correct sentence selections or rejections from 61.55% to 63.99% on SQuAD 2.0 development questions with the original passage supplied. Follow the [training guide](docs/READER.md) to run `make improve-reader` with NumPy. It writes a local candidate without changing your installation.
 
 Pulse uses a limited grammar, explicit connections and small classifiers. It can be wrong. It has no general language model and makes no human-level performance claim. Local memory is unencrypted. Avoid private secrets. The optional, independently installed research worker has its own [controls](docs/BACKGROUND.md).
 

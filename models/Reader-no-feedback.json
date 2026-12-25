@@ -1,0 +1,47 @@
+{
+  "format": "pulse-reader-2.5",
+  "dataset": "Stanford SQuAD 2.0",
+  "seed": 2761,
+  "width": 32,
+  "features": 64,
+  "specialists": 5,
+  "verifier_width": 16,
+  "terms": 0,
+  "training_questions": 123246,
+  "training_sentences": 618818,
+  "calibration_questions": 3623,
+  "selection_questions": 3450,
+  "parent": null,
+  "rounds": [
+    {
+      "round": 0,
+      "threshold": 0.28,
+      "gate": {
+        "questions": 3450,
+        "answerable": 2072,
+        "overlap_top1": 1600,
+        "model_top1": 1710,
+        "returned": 1763,
+        "supported": 1194,
+        "unanswerable_rejected": 884,
+        "combined_accuracy": 0.60232
+      },
+      "balanced": 0.607134,
+      "accepted": true
+    }
+  ],
+  "selected_round": 0,
+  "threshold": 0.28,
+  "dev": {
+    "questions": 11873,
+    "answerable": 5928,
+    "overlap_top1": 4872,
+    "model_top1": 5189,
+    "returned": 6137,
+    "supported": 3675,
+    "unanswerable_rejected": 3633,
+    "combined_accuracy": 0.61551
+  },
+  "bytes": 17952,
+  "sha256": "dc984289251fc538c0087b440ca3648788751d31cb6242e8de6b6efb3ba5c721"
+}

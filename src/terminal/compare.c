@@ -1,0 +1,152 @@
+/* Query a temporary strict order. Every inferred step has an input clause.
+   No part of the passage is persisted as an observation. */
+#include "pulse.h"
+
+#define LIMIT 48
+typedef struct {
+    const char *forward,*reverse,*first,*last;
+} relation;
+static const relation orders[]={
+    {"taller than","shorter than","tallest","shortest"},
+    {"older than","younger than","oldest","youngest"},
+    {"faster than","slower than","fastest","slowest"},
+    {"heavier than","lighter than","heaviest","lightest"},
+    {"larger than","smaller than","largest","smallest"},
+    {"higher than","lower than","highest","lowest"},
+    {"before","after","earliest","latest"},
+    {"earlier than","later than","earliest","latest"}
+};
+typedef struct {
+    const relation *type;
+    char name[LIMIT][TOPIC];
+    int n;
+    /* One-based indices leave zero for unknown paths. */
+    unsigned char next[LIMIT][LIMIT],source[LIMIT][LIMIT];
+} graph;
+
+static int entity(graph *g,const char *name) {
+    if (!*name||strlen(name)>=TOPIC||!isalnum((unsigned char)*name)) return -1;
+    for (const char *p=name;*p;p++)
+        if (!isalnum((unsigned char)*p)&&*p!='-'&&*p!='_') return -1;
+    for (int i=0;i<g->n;i++) if (!strcasecmp(g->name[i],name)) return i;
+    if (g->n>=LIMIT) return -1;
+    strcpy(g->name[g->n],name);
+    return g->n++;
+}
+
+static int parse(graph *g,char *text,int question,int *a,int *b) {
+    char *space=strchr(text,' ');
+    if (!space) return 0;
+    *space=0;
+    int left=entity(g,text);
+    if (left<0) return 0;
+    char *rel=trim(space+1);
+    if (!question) {
+        if (strncasecmp(rel,"is ",3)) return 0;
+        rel=trim(rel+3);
+    }
+    for (size_t i=0;i<sizeof orders/sizeof *orders;i++) {
+        const relation *type=orders+i;
+        if (g->type && type!=g->type) continue;
+        for (int rev=0;rev<2;rev++) {
+            const char *key=rev?type->reverse:type->forward;
+            size_t n=strlen(key);
+            if (strncasecmp(rel,key,n)||rel[n]!=' ') continue;
+            int right=entity(g,trim(rel+n+1));
+            if (right<0) return 0;
+            *a=rev?right:left;
+            *b=rev?left:right;
+            g->type=type;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void proof(pulse *p,const graph *g,int a,int b) {
+    size_t used=0;
+    for (int i=0;i<g->n&&a!=b;i++) {
+        int next=g->next[a][b]-1;
+        if (next<0||!g->source[a][next]) break;
+        int written=snprintf(p->evidence+used,sizeof p->evidence-used,
+                "#%d  %s is %s %s.\n",g->source[a][next],
+                g->name[a],g->type->forward,g->name[next]);
+        if (written<0||(size_t)written>=sizeof p->evidence-used) break;
+        used+=(size_t)written;
+        a=next;
+    }
+}
+
+void compare(pulse *p,char *input) {
+    graph g={0};
+    char *body=strchr(input,'|');
+    if (!body) goto usage;
+    *body++=0;
+    char *q=trim(input);
+    size_t len=strlen(q);
+    if (len&&q[len-1]=='?') q[len-1]=0;
+    int clauses=0;
+    while (*body) {
+        char *end=strchr(body,'.');
+        if (end) *end=0;
+        char *clause=trim(body);
+        if (*clause) {
+            int a,b;
+            if (++clauses>LIMIT||!parse(&g,clause,0,&a,&b)) goto usage;
+            g.next[a][b]=(unsigned char)(b+1);
+            if (!g.source[a][b]) g.source[a][b]=(unsigned char)clauses;
+        }
+        if (!end) break;
+        body=end+1;
+    }
+    if (!clauses) goto usage;
+    for (int k=0;k<g.n;k++) for (int i=0;i<g.n;i++) if (g.next[i][k])
+        for (int j=0;j<g.n;j++) if (g.next[k][j]&&!g.next[i][j])
+            g.next[i][j]=g.next[i][k];
+    for (int i=0;i<g.n;i++) if (g.next[i][i]) {
+        printf("Conflicting comparisons form a cycle through %s.\n",g.name[i]);
+        return;
+    }
+    if (!strncasecmp(q,"is ",3)) {
+        int a,b;
+        if (!parse(&g,trim(q+3),1,&a,&b)) goto usage;
+        if (a==b) {puts("No. A strict comparison cannot hold with itself.");return;}
+        if (!g.next[a][b]&&!g.next[b][a]) {puts("Unknown. No comparison path connects these names.");return;}
+        int yes=g.next[a][b]!=0;
+        int from=yes?a:b,to=yes?b:a;
+        printf("%s. %s is %s %s. Use /why for the proof.\n",yes?"Yes":"No",
+               g.name[from],g.type->forward,g.name[to]);
+        proof(p,&g,from,to);
+        return;
+    }
+    if (!strncasecmp(q,"who is ",7)||!strncasecmp(q,"what is ",8)) {
+        q=trim(q+(!strncasecmp(q,"who is ",7)?7:8));
+        if (!strncasecmp(q,"the ",4)) q=trim(q+4);
+        int reverse=!strcasecmp(q,g.type->last);
+        if (!reverse&&strcasecmp(q,g.type->first)) goto usage;
+        for (int i=0;i<g.n;i++) {
+            int j=0;
+            while (j<g.n&&(i==j||(reverse?g.next[j][i]:g.next[i][j]))) j++;
+            if (j!=g.n) continue;
+            printf("%s is the %s among %d named items. Use /why for the proof.\n",g.name[i],q,g.n);
+            /* One parent per reached node proves reachability over the whole set. */
+            int queue[LIMIT]={i},tail=1;
+            unsigned char visited[LIMIT]={0};
+            visited[i]=1;
+            for (int k=0;k<tail;k++) for (int t=0;t<g.n;t++) {
+                int a=reverse?t:queue[k],b=reverse?queue[k]:t;
+                if (visited[t]||!g.source[a][b]) continue;
+                visited[t]=1;queue[tail++]=t;
+                size_t used=strlen(p->evidence);
+                snprintf(p->evidence+used,sizeof p->evidence-used,"#%d  %s is %s %s.\n",
+                         g.source[a][b],g.name[a],g.type->forward,g.name[b]);
+            }
+            return;
+        }
+        puts("Unknown. The comparisons leave multiple possible answers.");
+        return;
+    }
+usage:
+    puts("Use /think Is Ada taller than Leo? | Ada is taller than Jo. Jo is taller than Leo. "
+         "Use single names and one comparison type, up to 48 names and 48 statements.");
+}

@@ -13,11 +13,36 @@ Build with `make terminal`. Run `./build/pulse-terminal` or install with `make i
 | `pulse --bench` | Time the in-memory rule test. |
 | `pulse --version` | Print the native version. |
 | `pulse '/read QUESTION \| PASSAGE'` | Select evidence from supplied text. Works in temporary mode. |
+| `pulse '/think QUESTION \| COMPARISONS'` | Compare items using only the supplied relations. |
 | `pulse '/wiki QUESTION'` | Search the optional [offline reading index](READER.md) built with `make terminal-reader`. |
 
 Normal mode creates `~/.pulse-v2/memory.db` in a private directory. The database contains facts, learned word associations, pending chat questions, tasks, feature summaries and labels. It does not retain a full transcript. The database is unencrypted. Avoid entering secrets. The sensitive-input filter recognizes only some phrases. Custom `PULSE_HOME` paths must be real, owner-only directories. Back up the directory while Pulse is closed. You can remove the installed binary and its checksum receipt without deleting your data.
 
 The original browser data remains in the original browser profile. The terminal starts with separate personal memory. The installed Mac public research archive remains available read-only.
+
+## Comparisons and evidence
+
+```text
+/think Is Mira taller than Leo? | Mira is taller than Jo. Leo is shorter than Jo.
+/why
+/think What is earliest? | Test is after Build. Ship is after Test.
+/think Who is the oldest? | Ana is older than Ben. Cal is older than Ben.
+```
+
+The answers are yes, Build and unknown. The last example gives no ordering between Ana and Cal. Use one comparison type per turn with at most 48 single-word names and 48 period-separated statements. Use ASCII letters, numbers, underscores or hyphens in names, beginning with a letter or number. A cycle invalidates the set. The general input limit still applies.
+
+| Comparisons | Extremes |
+| --- | --- |
+| taller than, shorter than | tallest, shortest |
+| older than, younger than | oldest, youngest |
+| faster than, slower than | fastest, slowest |
+| heavier than, lighter than | heaviest, lightest |
+| larger than, smaller than | largest, smallest |
+| higher than, lower than | highest, lowest |
+| before, after | earliest, latest |
+| earlier than, later than | earliest, latest |
+
+Ask `/why` immediately after a comparison to see numbered supporting statements, after `/read` to inspect a verifier decision, or after a successful `/wiki` search to inspect the selected passage. A new question clears the trace. Comparison premises and supplied reading passages stay out of saved facts.
 
 ## Chat and reasoning
 

@@ -27,7 +27,7 @@ static int stop(const char *word) {
     static const char list[]=" what which where when by for who why whose whom with to from was were did does do are have has had is am would could can will this that then how the and as its his her they their of on at be in or an into many much during it ";
     char key[READ_TOKEN+2]=" ";
     strcat(key,word);strcat(key," ");
-    return strlen(word)<2||strstr(list,key)!=NULL;
+    return (!word[1]&&!digit(word[0]))||strstr(list,key)!=NULL;
 }
 
 int read_terms(const char *q,char terms[READ_WORDS][READ_TOKEN]) {
@@ -49,6 +49,18 @@ static int related(const char *a,const char *b) {
     return m<=k+4&&n<=k+4&&!strncmp(a,b,k);
 }
 
+/* Across articles, loose prefix matches like German/Germany are unsafe.
+   Permit only an exact stem and a short inflection on ordinary words. */
+static int inflection(const char *a,const char *b) {
+    size_t m=strlen(a),n=strlen(b);
+    if (m>n) return inflection(b,a);
+    if (m<4||n<=m||strncmp(a,b,m)) return 0;
+    const char *suffix=b+m;
+    return !strcmp(suffix,"s")||!strcmp(suffix,"es")||
+           !strcmp(suffix,"ed")||!strcmp(suffix,"ing")||
+           (a[m-1]=='e'&&!strcmp(suffix,"d"));
+}
+
 static const char *boundary(const char *s) {
     const char *p=s;
     while (*p) {
@@ -63,11 +75,30 @@ static const char *boundary(const char *s) {
     return p;
 }
 
+static int bits(unsigned mask) {
+    int count=0;
+    for (;mask;mask&=mask-1) count++;
+    return count;
+}
+
 int read_features(const char *q,const char *text,sentence *out) {
     char terms[READ_WORDS][READ_TOKEN],first[READ_TOKEN]="",second[READ_TOKEN]="";
     int n=read_terms(q,terms),count=0;
     if (!n) return 0;
     const char *qe=q+strlen(q);
+    const char *cursor=q;
+    char part[READ_TOKEN];
+    unsigned names=0,numbers=0,long_terms=0;
+    int qwords=0,qneg=0;
+    while (token(&cursor,qe,part)) {
+        qwords++;
+        if (!strcmp(part,"not")||!strcmp(part,"never")||!strcmp(part,"no")) qneg=1;
+        for (int j=0;j<n;j++) if (!strcmp(part,terms[j])) {
+            if (qwords>1&&upper(cursor[-(int)strlen(part)])) names|=1u<<j;
+            if (digit(part[0])) numbers|=1u<<j;
+            if (strlen(part)>=6) long_terms|=1u<<j;
+        }
+    }
     token(&q,qe,first);token(&q,qe,second);
     int date=!strcmp(first,"when")||!strcmp(second,"year")||!strcmp(second,"date");
     int number=!strcmp(second,"many")||!strcmp(second,"much")||!strcmp(second,"long");
@@ -75,7 +106,8 @@ int read_features(const char *q,const char *text,sentence *out) {
     int place=!strcmp(first,"where");
     int why=!strcmp(first,"why");
     const char *start=text;
-    unsigned covered=0;
+    unsigned covered=0,exact=0,masks[READ_MAX],repeated=0;
+    int frequencies[READ_WORDS]={0};
     while (*start&&count<READ_MAX) {
         while (space(*start)) start++;
         if (!*start) break;
@@ -83,23 +115,34 @@ int read_features(const char *q,const char *text,sentence *out) {
         char word[READ_TOKEN];
         int hits=0,close=0,words=0,pairs=0,prev=-2,num=0,year=0,caps=0,reason=0,neg=0;
         int earliest=-1,last=-1,content=0,novel=0,occurrences=0;
-        unsigned matched=0,near=0;
+        int ordered=0,best_run=0,run=0,prev_hit=-1,between=0,first_cap=0;
+        unsigned matched=0,near=0,forms=0;
         while (token(&p,end,word)) {
             words++;
-            if (stop(word)) {prev=-2;continue;}
+            if (stop(word)) {prev=-2;run=0;continue;}
             content++;
             int index=-1;
             for (int j=0;j<n;j++) {
                 if (!strcmp(word,terms[j])) {index=j;break;}
-                if (related(word,terms[j])) near|=1u<<j;
+                if (related(word,terms[j])) {
+                    near|=1u<<j;
+                    if (inflection(word,terms[j])) forms|=1u<<j;
+                }
             }
             if (index>=0) {
                 if (!(matched&(1u<<index))) hits++;
                 matched|=1u<<index;
                 if (index==prev+1) pairs++;
+                if (prev_hit>=0&&index>prev_hit) ordered++;
+                if (prev_hit>=0&&index!=prev_hit&&words-last<=4) between++;
+                prev_hit=index;
+                run=index==prev+1?run+1:1;
+                if (run>best_run) best_run=run;
                 if (earliest<0) earliest=words;
                 last=words;occurrences++;
             } else {
+                run=0;
+                if (words==1&&upper(p[-(int)strlen(word)])) first_cap=1;
                 novel++;
                 if (digit(word[0])) {
                     num++;
@@ -113,7 +156,11 @@ int read_features(const char *q,const char *text,sentence *out) {
         }
         if (content) {
             for (int j=0;j<n;j++) if ((near&~matched)&(1u<<j)) close++;
-            covered|=matched|near;
+            masks[count]=matched|near;
+            repeated|=covered&masks[count];
+            covered|=masks[count];
+            exact|=matched;
+            for (int j=0;j<n;j++) frequencies[j]+=(masks[count]>>j)&1u;
             float v[READ_DIM]={
                 (float)hits/n,(float)(hits+close)/n,hits/6.f,close/4.f,
                 (float)hits/content,(float)pairs/n,(float)hits/(last-earliest+1),
@@ -121,20 +168,50 @@ int read_features(const char *q,const char *text,sentence *out) {
                 n/8.f,words/40.f,novel/24.f,occurrences/8.f,
                 num>0,year>0,caps/5.f,neg,
                 date,number,person,place,why,reason,
-                count==0,count/8.f,0,0};
+                count==0,count/8.f,0,0,
+                /* 28..39: question form, local word order and answer cues. */
+                qwords/20.f,(float)n/qwords,!strcmp(first,"what"),!strcmp(first,"which"),
+                !strcmp(first,"how"),qneg,(float)ordered/n,(float)best_run/n,
+                (float)between/n,first_cap,num/4.f,(float)(words-last)/words,
+                /* 40..47: coverage by term type. */
+                (float)bits(matched&names)/n,(float)bits(matched&numbers)/n,
+                (float)bits(matched&long_terms)/n,(float)bits(names)/n,(float)bits(numbers)/n,
+                (float)bits(long_terms)/n,earliest>0?(float)earliest/words:0,
+                (float)novel/content};
             out[count].begin=(int)(start-text);out[count].end=(int)(end-text);
+            out[count].search_ok=(matched|(forms&~(names|numbers)))==((1u<<n)-1);
             for (int i=0;i<READ_DIM;i++) out[count].x[i]=v[i]>1?1:v[i];
             count++;
         }
         start=end;
     }
-    int total=0;
-    for (int j=0;j<n;j++) total+=(covered>>j)&1u;
+    int total=bits(covered);
     for (int i=0;i<count;i++) {
         float competitor=0;
         for (int j=0;j<count;j++) if (i!=j&&out[j].x[0]>competitor) competitor=out[j].x[0];
-        out[i].x[26]=(float)total/n;
-        out[i].x[27]=out[i].x[0]-competitor;
+        float *x=out[i].x;
+        out[i].covered=covered;
+        x[26]=(float)total/n;
+        x[27]=x[0]-competitor;
+        /* 48..63: combine the adjacent sentences with whole-passage evidence.
+           Inverse frequency is local to this passage, never the benchmark. */
+        unsigned left=i?masks[i-1]:0,right=i+1<count?masks[i+1]:0;
+        x[48]=(float)bits(exact)/n;
+        x[49]=(float)bits(names&~covered)/n;
+        x[50]=(numbers&~exact)!=0;
+        x[51]=(float)bits(long_terms&~covered)/n;
+        x[52]=(float)bits(repeated)/n;
+        x[53]=(float)bits(masks[i]&~repeated)/n;
+        x[54]=(float)bits(left&~masks[i])/n;
+        x[55]=(float)bits(right&~masks[i])/n;
+        x[56]=(float)bits(left|masks[i]|right)/n;
+        x[57]=(float)bits(left&masks[i])/n;
+        x[58]=(float)bits(right&masks[i])/n;
+        x[59]=count>=12?1.f:count/12.f;
+        x[60]=i+1==count;
+        x[61]=covered==exact&&total==n;
+        x[62]=bits(covered)==n;
+        for (int j=0;j<n;j++) if (masks[i]&(1u<<j)) x[63]+=1.f/(n*frequencies[j]);
     }
     return count;
 }

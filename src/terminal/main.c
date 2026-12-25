@@ -96,6 +96,7 @@ static void help(void) {
     "  /goal publish    /needs publish <- test    /done test    /next    /goals\n"
     "  /search topic    /quran 2:153    /quran patience    /device\n"
     "  /read QUESTION | PASSAGE         /wiki QUESTION\n"
+    "  /think Is Ada taller than Leo? | Ada is taller than Jo. Jo is taller than Leo.\n"
     "  /series 1 2 4 8  /bits 0101      /code TEXT         /text TEXT\n"
     "  /inspect FILE    /bytes FILE     /rgb FILE          /labels\n"
     "  /teach LABEL /inspect FILE       /teach LABEL /bits 0101    /unlabel ID\n"
@@ -137,6 +138,7 @@ static void turn(pulse *p,char *line) {
     }
     if (!strncmp(s,"/search ",8)) {archive(p,trim(s+8),1);return;}
     if (!strncmp(s,"/quran ",7)) {scripture(p,trim(s+7));return;}
+    if (!strncmp(s,"/think ",7)) {compare(p,s+7);return;}
     if (reading(p,s,0)) return;
     if (!strncasecmp(s,"explain ",8)&&isdigit((unsigned char)s[8])&&strchr(s+8,':')) {scripture(p,trim(s+8));return;}
     if (inspect(p,s)||plan(p,s)||reason(p,s)) return;

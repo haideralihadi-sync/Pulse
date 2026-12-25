@@ -1,21 +1,33 @@
-"""Validate the trained model before generating a C header containing only floats."""
-from pathlib import Path
-import hashlib
+"""Emit only validated numeric arrays and ASCII dictionary entries."""
 import json
 import math
-import struct
+from train_reader import ROOT, SHAPES, validate
 
-root = Path(__file__).resolve().parents[1]
-model = (root/'models/Reader.bin').read_bytes()
-info = json.loads((root/'models/Reader.json').read_text())
-if (len(model) != 1928 or info['features'] != 28 or info['width'] != 16 or
-        hashlib.sha256(model).hexdigest() != info['sha256']):
-    raise SystemExit('Unexpected reader dimensions or checksum')
-params = struct.unpack('<482f', model)
-if not all(math.isfinite(f) and abs(f) <= 100 for f in params):
-    raise SystemExit('Invalid reader parameters')
-with (root/'build/reader_weights.h').open('w') as f:
-    print('static const float reader_weights[482]={', file=f)
-    for i in range(0, len(params), 8):
-        print(','.join(x.hex()+'f' for x in params[i:i+8])+',', file=f)
-    print('};', file=f)
+
+def emit(folder, target):
+    model = (folder/'Reader.bin').read_bytes()
+    info = json.loads((folder/'Reader.json').read_text())
+    params, memory = validate(model, info)
+    names = ('rank_w', 'rank_b', 'rank_head', 'rank_bias',
+             'check_w', 'check_b', 'check_head', 'check_bias', 'cutoff')
+    with target.open('w') as f:
+        offset = 0
+        for name, shape in zip(names, SHAPES):
+            n = math.prod(shape)
+            print(f'static const float {name}[{n}]={{', file=f)
+            values = params[offset:offset+n]
+            for i in range(0, n, 8):
+                print(','.join(x.hex()+'f' for x in values[i:i+8])+',', file=f)
+            print('};', file=f)
+            offset += n
+        print(f'#define TERM_COUNT {len(memory)}', file=f)
+        print('static const struct {char key[12]; float bias;} term_memory[]={', file=f)
+        for word, bias in memory.items():
+            print('{"%s",%sf},' % (word.decode('ascii'), bias.hex()), file=f)
+        if not memory:
+            print('{"",0},', file=f)
+        print('};', file=f)
+
+
+if __name__ == '__main__':
+    emit(ROOT/'models', ROOT/'build/reader_weights.h')

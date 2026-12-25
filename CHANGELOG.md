@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0
+
+- Add a shared sentence ranker, five specialist scoring heads, cross-sentence evidence pooling, a verifier and a 256-entry word table. Use `/why` to inspect the decision.
+- Train locally with supervised error replay. Compare proposals against separate articles and keep the best accepted checkpoint. See the [controlled experiment](docs/READER.md) and [architecture review](docs/ARCHITECTURE-2.5.md).
+- Add `/think` for comparisons with multi-step proofs, conflict detection and explicit uncertainty. No comparison premises enter saved memory.
+- Restrict offline article matches for names and numbers. Validate new reader artifacts before compilation or Colab import.
+
 ## 2.1.0
 
 - Select a supporting sentence from supplied text with `/read`. The embedded reader uses 1,928 bytes of weights and threshold data.

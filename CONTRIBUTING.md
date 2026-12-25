@@ -17,6 +17,7 @@ Pulse welcomes small, testable improvements. Use the bug form for failures and t
 | Pulse 2 terminal | `make terminal-check` with SQLite 3.38+ and Python 3.9+ |
 | Colab client fixtures without Google access | `python3 -B tests/colab.py` |
 | Compiled reader evaluation with the verified Stanford dev set | `make evaluate-reader` |
+| Training fixtures and supervised improvement | With [NumPy installed](docs/READER.md), run `python3 -B tests/reader.py` and `make improve-reader` |
 | Sensor driver and feature encoders | `make sense-test` and optionally `make sense-arm` |
 | Inspector and format model | `make mini && node tests/sense.cjs && node tools/train_route.cjs --check` |
 | Portable chat and its small profile | `make chat-test` |

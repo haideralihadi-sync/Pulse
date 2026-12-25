@@ -6,6 +6,11 @@
 flowchart LR
   Command[Terminal input] --> Dispatch[Local dispatcher]
   Dispatch --> Graph[Observations and evidence paths]
+  Dispatch --> Compare[Temporary order graph and proofs]
+  Dispatch --> Reader[Shared ranker and selected specialist]
+  Index[(Optional public index)] --> Reader
+  Reader --> Check[Verifier and term memory]
+  Check --> Outcome[Quote or abstain]
   Dispatch --> Goal[Prerequisite planner]
   Dispatch --> Chat[In-memory C99 chat]
   Dispatch --> Sense[Format and sample encoders]
@@ -18,7 +23,7 @@ flowchart LR
   Dispatch --> Study[(Optional verified verses, read only)]
 ```
 
-The [terminal](../src/terminal) has no browser runtime and no network request code. Each input is processed in a SQLite transaction. See [the terminal manual](TERMINAL.md) and [research notes](BRAIN.md).
+The [terminal](../src/terminal) has no browser runtime and no network request code. Each input is processed in a SQLite transaction. See the [2.5 architecture review and self-improvement experiment](ARCHITECTURE-2.5.md), [terminal manual](TERMINAL.md) and [research notes](BRAIN.md).
 
 ## Earlier browser editions
 

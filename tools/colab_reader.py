@@ -1,12 +1,12 @@
 """Train Pulse Reader using Google's remote Colab MCP service and the official CLI login."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import tempfile
 import time
 from urllib.parse import urlparse
 import uuid
+from train_reader import SIZE, validate
 
 MCP = 'https://colaboratory.googleapis.com/mcp'
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,8 +85,8 @@ def transfer(connection, path, data=None):
         if response.status_code not in (200, 201, 204):
             raise RuntimeError(f'Colab transfer failed ({response.status_code})')
         if data is None:
-            body = response.raw.read(16385, decode_content=True)
-            if len(body)>16384:
+            body = response.raw.read(SIZE+1, decode_content=True)
+            if len(body)>SIZE:
                 raise ValueError('Unexpected output length')
             return body
 
@@ -126,9 +126,9 @@ def train(client, folder, check=False, use_allowance=False):
         info = rpc(client,'get_runtime',name=name)['connectionInfo']
         files = {f:transfer(info,path+'/build/reader/'+f) for f in ('Reader.bin','Reader.json')}
         report = json.loads(files['Reader.json'])
-        digest = hashlib.sha256(files['Reader.bin']).hexdigest()
-        if (len(files['Reader.bin']) != 1928 or report['sha256'] != digest or
-                report['dev']['questions'] != 11873 or report['training_questions'] != 123246):
+        validate(files['Reader.bin'], report)
+        if (report['dev']['questions'] != 11873 or report['training_questions'] != 123246 or
+                report['calibration_questions'] != 3623 or report['selection_questions'] != 3450):
             raise ValueError('Invalid Colab output')
         folder.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
@@ -136,7 +136,7 @@ def train(client, folder, check=False, use_allowance=False):
                 p = Path(tmp)/filename
                 p.write_bytes(data)
                 p.replace(folder/filename)
-        print('Verified Colab model', digest)
+        print('Verified Colab model', report['sha256'])
     finally:
         # Never close another notebook or delete its VM.
         rpc(client, 'delete_session', name=session)
