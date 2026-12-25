@@ -1,0 +1,22 @@
+name: Feature or research proposal
+description: Propose an improvement with a measurable outcome
+title: "[Proposal] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Who needs this, and what can they do today?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example and success criteria
+      description: Include one input and desired output, or an observable change in behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: cost
+    attributes:
+      label: Memory, network, privacy and compatibility considerations

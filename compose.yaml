@@ -1,0 +1,18 @@
+services:
+  pulse:
+    build:
+      context: .
+      dockerfile: cloud/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    volumes:
+      - archive:/app/state
+    secrets:
+      - password
+    ports:
+      - "127.0.0.1:8787:8787"
+volumes:
+  archive:
+secrets:
+  password:
+    file: ./state/password

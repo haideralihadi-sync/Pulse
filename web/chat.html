@@ -1,0 +1,138 @@
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=../dist/Pulse.html">
+<p><a href="../dist/Pulse.html">Open Pulse offline</a></p>
+<!--CHAT-->
+<div id="chatApp" class="empty">
+  <svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mc-logo" viewBox="0 0 36 36"><rect x="1" y="1" width="34" height="34" rx="11" fill="currentColor" stroke="none"/><path d="M6 19h6l4-10 5 18 3-8h6" stroke="#f7fff8" stroke-width="3" fill="none"/><circle cx="29" cy="18.8" r="2.6" fill="#bbe768" stroke="none"/></symbol>
+    <symbol id="mc-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="mc-pen" viewBox="0 0 24 24"><path d="m4 15 12-12 5 5L9 20l-6 1zM14 5l5 5"/></symbol>
+    <symbol id="mc-send" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+    <symbol id="mc-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+    <symbol id="mc-box" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="mc-layers" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="mc-book" viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h12v16H7a2 2 0 0 0 0 4h12M5 4v16m5-13h5m-5 4h3"/></symbol>
+    <symbol id="mc-cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="mc-calc" viewBox="0 0 24 24"><path d="M3 6h7M6.5 2.5v7M14 6h7M4 15l5 5m-5 0 5-5m5 0h7m-7 4h7"/></symbol>
+    <symbol id="mc-link" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="17" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v6m3-8 7 8"/></symbol>
+  </svg>
+  <aside class="mc-side">
+    <div class="mc-brand"><svg><use href="#mc-logo"/></svg>Pulse</div>
+    <button id="mcNew" class="mc-primary"><svg><use href="#mc-plus"/></svg>New chat</button>
+    <div class="mc-row mc-heading"><span>Memory</span><span id="mcCount"></span></div>
+    <div id="mcMini"></div>
+    <div id="mcGapBox" hidden><div class="mc-heading">Open questions</div><div id="mcGaps"></div></div>
+    <div class="mc-summary">
+      <div class="mc-row"><b><svg><use href="#mc-chip"/></svg> Local learning</b><span id="mcSize"></span></div>
+      <div id="mcMeter"></div>
+      <div id="mcStats"></div>
+    </div>
+    <button id="mcManage"><svg><use href="#mc-layers"/></svg>Manage memory</button>
+    <button id="mcStudy" hidden><svg><use href="#mc-book"/></svg>Quran study</button>
+    <button id="mcStudio" hidden><svg><use href="#mc-box"/></svg>Learning studio</button>
+  </aside>
+  <div class="mc-main">
+    <div class="mc-bar">
+      <div class="mc-brand mc-mobile"><svg><use href="#mc-logo"/></svg>Pulse</div>
+      <span class="mc-status"><i></i><span id="mcStatus">Offline</span></span>
+      <div class="mc-spacer"></div>
+      <button class="mc-mobile" id="mcPocket" aria-label="Manage memory"><svg><use href="#mc-layers"/></svg></button>
+      <button class="mc-mobile" id="mcPlus" aria-label="New chat"><svg><use href="#mc-plus"/></svg></button>
+      <button id="mcPrivate" role="switch" aria-checked="false" title="Start a temporary chat without changing saved memory">Temporary <span></span></button>
+    </div>
+    <div id="mcWarn" role="status" hidden></div>
+    <div id="mcFeed" role="log" aria-label="Messages" aria-live="polite"></div>
+    <div class="mc-home">
+      <div id="mcOrb" aria-hidden="true"></div>
+      <h1 id="mcGreeting">What’s on your mind?</h1>
+      <p id="mcIntro">I learn from your messages and remember what you teach me on this device.</p>
+    </div>
+    <div class="mc-dock">
+      <form id="mcForm">
+        <textarea id="mcInput" aria-label="Message Pulse" placeholder="Message Pulse…" rows="1" maxlength="383" autocomplete="off"></textarea>
+        <div class="mc-row">
+          <button id="mcAsk" class="mc-tool" type="button" aria-pressed="false" hidden><svg><use href="#mc-book"/></svg>Quran</button>
+          <button id="mcWeb" class="mc-tool" type="button" aria-pressed="false">Web off</button>
+          <button id="mcLearn" class="mc-tool" type="button" aria-haspopup="dialog" aria-pressed="false" title="Self-learning and saved topics"><svg><use href="#mc-link"/></svg><span id="mcLearnLabel">Learn</span></button>
+          <button type="button" id="mcSuggest" hidden></button>
+          <span id="mcSave"></span>
+          <div class="mc-spacer"></div>
+          <span id="mcLength"></span>
+          <button id="mcSend" type="submit" aria-label="Send message" disabled><svg><use href="#mc-send"/></svg></button>
+        </div>
+      </form>
+      <div id="mcProgress" class="mc-row" hidden>
+        <button id="mcActivity"></button><button id="mcStopLearn">Pause</button>
+      </div>
+      <div class="mc-choices">
+        <button id="mcQuran" hidden><svg><use href="#mc-book"/></svg>Quran study</button>
+        <button id="mcQuestion" hidden><svg><use href="#mc-pen"/></svg>Ask about patience</button>
+        <button id="mcExampleWeb"><svg><use href="#mc-link"/></svg>Search the web</button>
+        <button data-prompt="Ride 2 = 9. Ride 4 = 15. Ride 6 = 21."><svg><use href="#mc-book"/></svg>Learn a rule</button>
+        <button id="mcCalculate" data-prompt="What is 15% of 240?"><svg><use href="#mc-calc"/></svg>Calculate</button>
+      </div>
+    </div>
+    <div class="mc-foot">Pulse learns on this device. Check sources for important answers.</div>
+  </div>
+  <dialog id="mcDialog" aria-labelledby="mcTitle">
+    <div class="mc-row"><h2 id="mcTitle">Chat memory</h2><div class="mc-spacer"></div><button id="mcClose" aria-label="Close"><svg><use href="#mc-cross"/></svg></button></div>
+    <p id="mcHint"></p>
+    <div id="mcDetails"></div>
+    <div id="mcControls"></div>
+    <div id="mcError" role="alert"></div>
+  </dialog>
+  <dialog id="mcLearning" aria-labelledby="mcLearnTitle">
+    <div class="mc-row"><h2 id="mcLearnTitle">Self-learning</h2><div class="mc-spacer"></div><button aria-label="Close" id="mcLearnClose"><svg><use href="#mc-cross"/></svg></button></div>
+    <section class="mc-recap" id="mcSyncPanel" hidden>
+      <strong id="mcSyncStatus" role="status">Checking saved lessons…</strong>
+      <p id="mcSyncReady">Preparing offline chat…</p>
+      <button class="mc-primary" id="mcSyncNow">Sync now</button>
+    </section>
+    <section class="mc-recap" id="mcMac" hidden>
+      <div class="mc-row"><strong>On this Mac</strong><span id="mcMacCount"></span></div>
+      <p id="mcMacInfo" role="status"></p>
+      <div class="mc-actions"><button id="mcMacToggle" hidden></button><button id="mcMacRefresh">Refresh</button></div>
+      <p>Runs independently of this tab. Only public research topics go to the providers.</p>
+    </section>
+    <div class="mc-row mc-shelf"><b>Lesson archive</b><span id="mcArchiveCount"></span></div>
+    <div id="mcArchiveTabs" class="mc-actions mc-vote" hidden>
+      <button id="mcDisk">Mac archive</button><button id="mcLocal">This browser</button>
+    </div>
+    <form id="mcBrowse">
+      <input id="mcFilter" aria-label="Find archived lessons" type="search" placeholder="Search lessons" maxlength="175" autocomplete="off">
+      <button class="mc-primary" id="mcFind">Browse</button>
+    </form>
+    <p id="mcArchiveNotice" role="status" hidden></p>
+    <div id="mcOlder"></div>
+    <div id="mcNav" class="mc-actions" hidden><button id="mcPrev">Previous</button><button id="mcNext">Next</button><button id="mcHide">Close results</button></div>
+    <div class="mc-row mc-shelf"><b>In this tab</b></div>
+    <div class="mc-recap" aria-live="polite">
+      <div class="mc-row"><strong id="mcPhase"></strong><span id="mcQuota"></span></div>
+      <div id="mcTopic"></div>
+      <div id="mcReason"></div>
+      <div id="mcProblem"></div>
+      <button id="mcLearnPause" hidden>Pause learning</button>
+    </div>
+    <form id="mcLearnSetup">
+      <label for="mcSeed">Starting topic <span>· optional</span></label>
+      <input id="mcSeed" autocomplete="off" maxlength="64" placeholder="Let Pulse choose" type="text">
+      <label for="mcRun">Session length</label>
+      <select id="mcRun">
+        <option value="0">Ongoing · every minute</option>
+        <option value="3">3 topics</option><option value="6">6 topics</option><option value="12">12 topics</option>
+      </select>
+      <p id="mcPace"></p>
+      <p>Wikipedia and Mwmbl receive public topics and your IP address. Keep personal details out. Chat search has its own switch.</p>
+      <div role="alert" class="mc-danger" id="mcLearnError"></div>
+      <button type="submit" class="mc-primary" id="mcLearnStart">Start learning</button>
+    </form>
+    <div class="mc-row mc-shelf"><b>Recent topics</b><span id="mcInventory"></span></div>
+    <p id="mcCapacity"></p>
+    <div id="mcLessons"></div>
+    <button id="mcClearLearn" class="mc-danger" hidden>Clear saved topics</button>
+    <div id="mcConfirmLearn" hidden>Stop this tab and remove its browser archive, including all earlier versions? The Mac archive stays.
+      <button id="mcKeepLearn">Keep</button><button class="mc-danger" id="mcRemoveLearn">Clear all</button>
+    </div>
+  </dialog>
+  <input type="file" accept=".mchat,application/octet-stream" id="mcImport" hidden>
+</div>

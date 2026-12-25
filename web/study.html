@@ -1,0 +1,53 @@
+<section id="study" hidden aria-label="Quran study">
+  <div class="qbar"><div class="qwidth qrow">
+    <button id="qBack" title="Return to Pulse Chat">← Chat</button>
+    <b>Quran study</b><span class="qgrow"></span>
+    <button id="qPractice">Practice</button><button id="qSource">Sources</button>
+  </div></div>
+  <div class="qwidth">
+    <form id="qSearch">
+      <label for="qInput">Search the Quran</label>
+      <div class="qrow">
+        <input type="search" id="qInput" placeholder="Try mercy, رحمة or 2:255:1" dir="auto" maxlength="180" autocomplete="off">
+        <button class="qgreen">Search</button>
+      </div>
+      <div class="qrow qexamples">
+        <button type="button" data-q="What does the Quran say about patience?">Patience</button>
+        <button type="button" data-q="root:رحم">Root رحم</button>
+        <button type="button" data-q="2:255">2:255</button>
+        <button type="button" data-q="Al-Ikhlas">Al-Ikhlas</button>
+      </div>
+    </form>
+    <p id="qStatus" role="status">Opening the offline corpus…</p>
+    <div id="qResults" hidden></div>
+    <div id="qReady" hidden>
+      <div class="qrow qselect">
+        <select id="qChapter" aria-label="Chapter"></select>
+        <select id="qVerse" aria-label="Verse"></select>
+        <span class="qgrow"></span>
+        <button id="qPrev" aria-label="Previous verse">←</button>
+        <button id="qNext" aria-label="Next verse">→</button>
+      </div>
+      <div class="qgrid">
+        <article>
+          <div id="qReference"></div>
+          <div id="qArabic" lang="ar" dir="rtl"></div>
+          <p id="qEnglish"></p>
+          <small>English translation · M. M. Pickthall</small>
+          <div class="qrule"></div>
+          <h2>Word by word</h2>
+          <p>Choose a word to explore its grammar and letters.</p>
+          <div id="qWords" dir="rtl"></div>
+          <div class="qrule"></div>
+          <details id="qRelated"><summary>Find verses with shared roots</summary>
+            <p>Ranked by shared Arabic roots, giving more weight to rare roots. Shared vocabulary can have different meanings.</p>
+            <div id="qSimilar"></div>
+          </details>
+        </article>
+        <article id="qInspector"></article>
+      </div>
+    </div>
+    <p class="qcredits">Arabic text © <a href="http://tanzil.info" target="_blank" rel="noopener">Tanzil</a> · Word glosses and analysis from the <a href="https://corpus.quran.com/" target="_blank" rel="noopener">Quranic Arabic Corpus</a> and the <a href="https://github.com/mustafa0x/quran-morphology" target="_blank" rel="noopener">Arabic morphology edition</a>. Glosses are contextual study aids. Interpretations can differ.</p>
+  </div>
+  <dialog id="qDialog"><div class="qrow"><h2 id="qTitle"></h2><span class="qgrow"></span><button id="qClose">Close</button></div><div id="qPanel"></div></dialog>
+</section>

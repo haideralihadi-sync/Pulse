@@ -1,0 +1,13 @@
+{
+  "name": "pulse-offline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An offline-first C99 and WebAssembly learning assistant",
+  "license": "MIT",
+  "scripts": {
+    "test": "make webtest",
+    "test:cloud": "make cloud && node tests/cloud.mjs && node tests/mobile.cjs",
+    "test:archive": "node tests/archive.cjs"
+  },
+  "devDependencies": {"playwright": "1.61.0"}
+}

@@ -1,0 +1,96 @@
+const {chromium}=require('playwright');
+const {resolve}=require('node:path');
+const fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
+const {execFileSync}=require('node:child_process');
+const assert=require('node:assert/strict');
+
+(async()=>{
+  const browser=await chromium.launch({headless:true});
+  try {
+    for (const [width,file] of [[1280,'Pulse'],[390,'Pulse-Chat'],[320,'Pulse'],[850,'Pulse-Chat']]) {
+      const ctx=await browser.newContext({viewport:{width,height:812},offline:true});
+      const p=await ctx.newPage(), errors=[];
+      p.setDefaultTimeout(3500);
+      p.on('pageerror',e=>errors.push(e.message));
+      p.on('console',e=>{if(e.type()==='error')errors.push(e.text());});
+      await p.goto(pathToFileURL(resolve('dist/'+file+'.html')).href);
+      const shot=key=>p.screenshot({path:'build/'+key+'-'+width+'.png'});
+      const click=id=>p.locator('#mc'+id).click();
+      const control=name=>p.locator('#mcControls').getByText(name,{exact:true}).click();
+      const submit=async(input,expected)=>{
+        await p.fill('#mcInput',input);
+        await p.press('#mcInput','Enter');
+        const last=await p.locator('#mcFeed .mc-msg').last().innerText();
+        assert.match(last,expected);
+      };
+      const manage=()=>click(width<=850?'Pocket':'Manage');
+      const checkWidth=async()=>assert.equal(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),true);
+      await shot('welcome');await checkWidth();
+      assert.deepEqual(errors,[]);
+      await submit('Hi',/call you/);
+      await submit('Mira',/Mira/);
+      await submit('Pip is a bird. A bird can fly.',/2 facts/);
+      await submit('What can Pip do?',/Pip can fly/);
+      await submit('Why?',/bird can fly/);
+      await shot('reason');await checkWidth();
+      await submit('Ride 2 = 9. Ride 4 = 15. Ride 6 = 21.',/3 facts/);
+      await submit('What is Ride 10?',/33/);
+      await submit('Actually, it is 34',/34/);
+      await submit('What is Ride 12?',/disagree/);
+      await submit('What is the name of the station?',/don.t know/i);
+      await submit('Answer: Union Square',/Union Square/);
+      await p.reload();
+      await submit('What is the name of the station?',/Union Square/);
+      await submit('My favorite color is blue.',/blue/);
+      await submit('Actually, it is green.',/green/);
+      await p.fill('#mcInput','favorite c');
+      assert.equal(await p.isVisible('#mcSuggest'),false); // correction clears stale suggestions
+      await submit('I like jasmine',/jasmine/);
+      await p.fill('#mcInput','like ja');
+      await p.press('#mcInput','Tab');
+      assert.equal(await p.inputValue('#mcInput'),'like jasmine ');
+      await p.fill('#mcInput','');
+      const readLayer=()=>p.evaluate(()=>localStorage.getItem('mote.chat.1.personal'));
+      const layer=await readLayer();
+      await click('Private');await control('Continue');
+      await submit('What is my name?',/don.t know/);
+      await submit('Call me Demo',/Demo/);
+      assert.equal(await readLayer(),layer);
+      await click('Private');await control('End temporary chat');
+      await submit('What is my name?',/Mira/);
+      await manage();await shot('memory');
+      await p.locator('#mcDetails button').filter({hasText:'green'}).click();
+      await p.fill('#mcDetails textarea','violet');
+      await control('Save');
+      await submit('My city is Oslo',/Oslo/);
+      await manage();
+      const download=p.waitForEvent('download');
+      await control('Export');
+      const path=resolve('build/sample-'+width+'.mchat');
+      await (await download).saveAs(path);
+      assert.equal(fs.statSync(path).size,8103);
+      const native=execFileSync('build/pulse-chat',[path],{input:'what is my favourite colour?\nMy cat is Nova\n',encoding:'utf8'});
+      assert.match(native,/violet/);
+      await p.setInputFiles('#mcImport',path);
+      await control('Import');
+      await submit('What is my cat?',/Nova/);
+      await manage();
+      await p.setInputFiles('#mcImport',{name:'broken.mchat',mimeType:'application/octet-stream',buffer:Buffer.alloc(8103)});
+      await control('Import');
+      assert.match(await p.innerText('#mcError'),/Invalid/);
+      await click('Close');await submit('Who am I?',/Mira/);
+      await submit('Forget my name',/Removed/);
+      await submit('Who am I?',/don.t know/);
+      await submit('my note is <img src=x onerror=alert(1)>',/img src/);
+      assert.equal(await p.locator('#chatApp img').count(),0);
+      await manage(); await control('Erase memory');await control('Erase');
+      await p.reload();
+      assert.equal(await p.innerText('#mcCount'),'0 / 44');
+      assert.equal(await readLayer(),null);
+      assert.deepEqual(errors,[]);
+      await ctx.close();
+      console.log(file,width,'passed');
+    }
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.bin binary
+*.pulse binary
+*.gz binary
+*.png binary
+*.wasm binary
+data/quran/NOTICES.txt -text whitespace=cr-at-eol
+data/quran/GPL-2.0.txt -text
+data/quran/SEGMENTS.md -text

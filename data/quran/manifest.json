@@ -1,0 +1,15 @@
+{
+  "corpus": "https://github.com/kaisdukes/quranic-corpus-api/tree/17a9062416eccc332111ef3e84f74072d709e187/src/main/resources/data",
+  "segments": "https://github.com/mustafa0x/quran-morphology/tree/8f38b39016824284f9ed16ae15069ff9102c4acf",
+  "sha256": {
+    "segments.tsv": "742bfac59941b2cb09736d5b7aae694af50792261fb8450cbf6afafcc340645f",
+    "morphology.txt": "f1d3417be9aac22d54fff9ddc34db0818d7f490d836471a0d9163b3a2c11c065",
+    "quran-uthmani.xml": "caeeb8784961f66183efaf7ec86448c65e7a1536ca4204158a972a897b8420be",
+    "word-by-word.txt": "f732efe12ed56c36c2f94525ed28f4b4e9a4290bdf31a2640bc210d6a9e015d5",
+    "pickthall.txt": "b0d4e36836e2b4bf91ce54552a40d5812bb4a45a4bf0a9490f9570dba216eb77",
+    "chapters.json": "8e633decb0e1e6989f9a1e7ba590d1504f831df48663cd6f60f23da1cd25b4fe",
+    "syntax.txt": "9a9037b23c2d8309838171af1b1d4d99528a4f07f8298e97a9d7fa04ce952491",
+    "lemmas.txt": "631fd141d1a0d7b771b638bf8a30a73c97391e5086af98978b9260062cf1ee04",
+    "verses.json": "c38d7bd699cc47e18dd935d003bd65aedb5c62dea520ca08ad6224358c251385"
+  }
+}

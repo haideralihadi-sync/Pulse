@@ -1,0 +1,58 @@
+{
+  "seed": 1729,
+  "context": 8,
+  "embedding": 8,
+  "hidden": 36,
+  "vocab": 112,
+  "parameters": 7380,
+  "targets": 2369181,
+  "training": 2245545,
+  "validation": 123636,
+  "split": "One-based verse index divisible by 20 across the entire book",
+  "chapters": 114,
+  "verses": 6236,
+  "words": 77429,
+  "untrained": {
+    "characters": 123636,
+    "correct": 868,
+    "top1": 0.00702,
+    "bits_per_character": 6.8044
+  },
+  "pre_final_int8": {
+    "characters": 123636,
+    "correct": 62657,
+    "top1": 0.50679,
+    "bits_per_character": 2.4259
+  },
+  "by_field": {
+    "Arabic": {
+      "characters": 36663,
+      "correct": 19043,
+      "top1": 0.51941,
+      "bits_per_character": 2.3151
+    },
+    "English word glosses": {
+      "characters": 44183,
+      "correct": 22621,
+      "top1": 0.51198,
+      "bits_per_character": 2.3894
+    },
+    "Pickthall": {
+      "characters": 42790,
+      "correct": 20993,
+      "top1": 0.49061,
+      "bits_per_character": 2.5585
+    }
+  },
+  "pre_final_float": {
+    "characters": 123636,
+    "correct": 62886,
+    "top1": 0.50864,
+    "bits_per_character": 2.4126
+  },
+  "eval_sha256": "e4bbf14f45c95ebe8ec14720a556dbc5484e831b6e9a047e75e3157aa4f78de3",
+  "final_all_verse_pass": true,
+  "epochs": 5,
+  "model_bytes": 7632,
+  "sha256": "d205e187b5e8ca467024cbf826dbcbdbd448fcc32fd2190ae0a87403dc195c50"
+}

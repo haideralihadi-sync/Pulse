@@ -1,0 +1,72 @@
+#study{--leaf:#155a43;--fg:#172e25;--dust:#617369;--hair:#dae5dc;color:var(--fg);font-size:15px;line-height:1.55;background:#f6f8f4;min-height:100vh}
+.qwidth{width:min(1130px,93vw);margin:auto}
+.qbar{background:#fff;border-bottom:1px solid var(--hair)}
+.qbar .qrow{min-height:70px}
+.qbar b{font-size:20px;letter-spacing:-.65px;margin-left:8px}
+.qrow{display:flex;align-items:center;gap:8px}
+.qgrow{flex:1}
+#study button,#study select{font-size:14px;font-weight:540;padding:7px 13px;min-height:38px;border:1px solid var(--hair);border-radius:10px;background:white;white-space:normal;color:var(--fg)}
+#study button:hover,#study button.active{background:#e4f2e7;border-color:#77ad89;color:var(--leaf)}
+#study button.qgreen{background:var(--leaf);color:white;border-color:var(--leaf)}
+#study p,#study small{color:var(--dust);font-size:14px}
+#study a{color:var(--leaf)}
+#qSearch{margin:22px 0 12px;background:linear-gradient(120deg,#103e32,#1e5544);padding:23px 26px 16px;border-radius:18px;color:#fff}
+#qSearch label{font-size:23px;letter-spacing:-.65px;font-weight:600;margin:0 0 10px}
+#qInput{font-size:16px;padding:12px 14px;border:0;color:var(--fg);flex:1}
+#study #qSearch .qgreen{background:#d1edaf;color:#11392b;padding:10px 20px;min-height:46px;font-weight:620}
+#study #qSearch .qgreen:hover{background:#e5f7ca}
+#qInspector .qpart button{display:flex;margin:7px 0 5px}
+#study #qInspector h2{margin-top:17px}
+#qInspector details{margin:7px 0;color:var(--leaf);font-size:14px;cursor:pointer}
+#qInspector details p{margin:4px 0}
+#qChar p{margin:10px 0 5px}
+#qInspector #qChar{font-size:13px}
+#qInspector .qlink{text-align:left}
+#study summary{cursor:pointer;color:var(--leaf)}
+#qRelated summary{font-weight:560;margin-bottom:9px}
+#study #qSimilar button{display:grid;text-align:left;margin-top:8px;width:100%;justify-content:start}
+.qexamples{margin:9px 0 0;flex-wrap:wrap;gap:6px}
+#study .qexamples button{color:#d7ead7;min-height:28px;font-size:13px;background:#ffffff0a;border-color:#ffffff32;padding:4px 10px;border-radius:18px}
+#study .qexamples button:hover{background:#ffffff24}
+.qselect{margin:16px 0}
+#study select{width:auto;text-overflow:ellipsis;max-width:44%}
+#qVerse{max-width:30%}
+.qgrid{display:grid;grid-template-columns:1.52fr 1fr;gap:18px;align-items:start}
+#study article,#qResults{background:#fff;border:1px solid var(--hair);border-radius:17px;padding:24px;min-width:0;overflow-wrap:anywhere}
+#study h2{font-size:19px;letter-spacing:-.45px;margin:0 0 6px}
+#study [lang=ar]{font-family:"Geeza Pro","Noto Naskh Arabic","Times New Roman",serif;font-weight:400;letter-spacing:normal;line-height:2}
+#qReference,.qcaption{font-weight:600;font-size:14px;color:var(--leaf)}
+#qArabic{font-size:34px;margin:12px 0 16px}
+#study #qEnglish{font-size:17px;line-height:1.68;color:var(--fg);margin-bottom:8px}
+.qrule{height:1px;background:var(--hair);margin:21px 0}
+#qWords{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#study .qtoken{display:flex;flex-direction:column;gap:1px;padding:4px 13px 10px;min-width:74px;max-width:100%;text-align:center}
+#study .qtoken span{font-size:25px}
+#study .qtoken small{font-size:13px}
+#qInspector{scroll-margin-top:12px}
+#qInspector .qword{font-size:36px;text-align:center;margin-top:4px}
+#qInspector .qmeaning{font-size:19px;text-align:center;margin-bottom:14px}
+#qInspector .qtag{color:#245f49;font-size:13px}
+#qInspector .qpart{padding:9px 0;border-bottom:1px solid var(--hair)}
+#study .qpart b{font-size:24px;margin-right:9px}
+#study .qpart code{font-size:11px;overflow-wrap:anywhere;white-space:normal;color:#516a5c}
+#study .qletters,#study .qwrap{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 14px}
+#study .qletters button{display:grid;gap:0;font-size:12px;min-width:43px;justify-items:center;flex:1;padding:5px 8px;background:#f7f9f4}
+#study .qletters span{font-size:25px}
+#study .qletters button.active{border-color:var(--leaf);background:#e5f3e7}
+#qChar{background:#edf4ee;border-radius:10px;padding:12px;line-height:1.8;overflow-wrap:anywhere}
+#study .qcredits{font-size:12px;padding:21px 0 35px}
+#qStatus{margin:12px 3px}
+#qResults{padding:16px 18px}
+#qHits{display:grid;gap:5px;margin:10px 0;max-height:268px;overflow:auto}
+#study #qHits button{justify-content:start;text-align:left;padding:9px 11px;display:block;overflow-wrap:anywhere}
+#qHits b{margin-right:12px;color:var(--leaf)}
+#qHits small{font-weight:450}
+#study #qDialog{max-height:86dvh;overflow:auto;width:min(94vw,650px);padding:22px}
+#qDialog pre{white-space:pre-wrap;font-size:11px;overflow-wrap:anywhere}
+#qPanel p{margin:12px 0}
+#qPanel .quiz{font-size:29px}
+#qPanel button[lang=ar]{font-size:24px}
+@media(max-width:810px){.qgrid{grid-template-columns:minmax(0,1fr)}#study article{padding:17px}#qArabic{font-size:29px}#qSearch{padding:16px}#qInput{font-size:16px;width:0}.qrow{gap:5px}#study .qbar button,#study .qselect button{padding:6px 9px;font-size:13px}.qbar b{font-size:17px;margin-left:2px}#study select{font-size:15px;padding:7px 5px}#qChapter{flex:1}#qSearch .qgreen{padding:8px 12px}#study .qexamples button{font-size:12px;padding:4px 7px}}
+@media(max-width:415px){.qbar b{font-size:15px}#study .qbar button{padding:6px}#qInput{padding:12px 8px}#qSearch{padding:12px}#qSearch label{font-size:20px}#qVerse{max-width:29%}}
+@media(max-width:810px){.qselect .qgrow{display:none}#study #qChapter{max-width:55%}#study #qVerse{max-width:32%}#study #qSearch .qgreen{padding:8px 12px}}

@@ -1,0 +1,30 @@
+name: Bug report
+description: Help reproduce a problem in Pulse
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: input
+    id: build
+    attributes:
+      label: Version and platform
+      placeholder: Pulse 1.0.0, Android 15, Chrome
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps and sample input
+      description: Use made-up data. Remove secrets, personal chat text and device identifiers.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Connectivity
+      options: [Offline, Online, Reconnecting, Unknown]

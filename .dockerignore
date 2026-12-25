@@ -1,0 +1,11 @@
+*
+!cloud/
+!cloud/server.mjs
+!cloud/import.mjs
+!cloud/drizzle/
+!cloud/drizzle/0000_pulse.sql
+!dist/
+!dist/worker.mjs
+
+dist/*
+!dist/worker.mjs

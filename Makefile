@@ -1,0 +1,133 @@
+CC ?= cc
+PYTHON ?= python3
+CFLAGS ?= -O2
+FLAGS = -std=c99 -Wall -Wextra -Wpedantic -Werror -Iinclude
+ZIG ?= zig
+CORE = src/pulse.c
+HEADER = include/pulse.h
+.PHONY: all test check bench web arm
+
+all: build/pulse build/pulse-small chat
+
+build dist:
+	mkdir -p $@
+
+build/pulse: $(CORE) src/cli.c $(HEADER) | build
+	$(CC) $(FLAGS) $(CFLAGS) $(CORE) src/cli.c -o $@
+
+build/pulse-small: $(CORE) src/cli.c $(HEADER) | build
+	$(CC) $(FLAGS) $(CFLAGS) -DPULSE_SMALL $(CORE) src/cli.c -o $@
+
+test: all chat-test language-test
+	$(CC) $(FLAGS) $(CFLAGS) $(CORE) tests/test.c -o build/test
+	./build/test
+	$(CC) $(FLAGS) $(CFLAGS) -DPULSE_SMALL $(CORE) tests/test.c -o build/test-small
+	./build/test-small
+	$(CC) $(FLAGS) $(CFLAGS) $(CORE) examples/device.c -o build/device
+	./build/device
+	sh tests/cli.sh
+
+check: test chat-check
+	$(CC) $(FLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer $(CORE) tests/test.c -o build/check
+	./build/check
+	$(CC) $(FLAGS) -DPULSE_SMALL -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer $(CORE) tests/test.c -o build/check-small
+	./build/check-small
+
+bench: | build
+	$(CC) $(FLAGS) $(CFLAGS) $(CORE) tests/bench.c -o build/bench
+	./build/bench
+	$(CC) $(FLAGS) $(CFLAGS) -DPULSE_SMALL $(CORE) tests/bench.c -o build/bench-small
+	./build/bench-small
+
+web: dist/Pulse.html dist/Pulse-Chat.html dist/Pulse-Pocket.html
+
+dist/Pulse.html: web/index.html web/app.js web/style.css web/digits.bin web/chat.html web/chat.css web/chat.js tools/pack.py build/pulse.wasm build/chat.wasm web/language.js models/Pulse-Language.bin web/study.html web/study.css web/study.js build/study.gz tools/pocket.py data/answers.tsv web/tools.js web/research.js web/learn.js web/archive.js web/sync.js web/learn-ui.js web/answers.js | dist
+	$(PYTHON) tools/pack.py
+
+build/study.gz: tools/quran_data.py tools/study.py $(wildcard data/quran/*) | build dist
+	$(PYTHON) tools/study.py
+
+.PHONY: train-language language-test
+train-language: | build dist
+	VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 $(PYTHON) tools/train_language.py
+
+language-test: | build
+	$(CC) $(FLAGS) $(CFLAGS) src/language.c tests/language.c -o build/language-test
+	$(PYTHON) tests/language.py
+
+dist/Pulse-Chat.html dist/Pulse-Pocket.html: dist/Pulse.html
+	@test -f $@ || $(PYTHON) tools/pack.py
+
+build/pulse.wasm: $(CORE) $(HEADER) web/bridge.c | build
+	$(WCC) -c $(CORE) -o build/core-wasm.o
+	$(WCC) -c web/bridge.c -o build/bridge-wasm.o
+	$(ZIG) wasm-ld --no-entry --export-memory --stack-first -z stack-size=4096 --initial-memory=65536 --max-memory=65536 --strip-all build/core-wasm.o build/bridge-wasm.o -o $@
+
+WCC = ZIG_GLOBAL_CACHE_DIR="$(CURDIR)/build/zig-cache" $(ZIG) cc -target wasm32-freestanding $(FLAGS) -Oz -fno-builtin
+
+arm: | build
+	clang -target arm-none-eabi -mcpu=cortex-m4 -mthumb $(FLAGS) -Oz -ffreestanding -fno-builtin -fstack-usage -c src/language.c -o build/language-arm.o
+	clang -target arm-none-eabi -mcpu=cortex-m4 -mthumb $(FLAGS) -Oz -ffreestanding -fno-builtin -fstack-usage -c src/chat.c -o build/chat-arm.o
+	clang -target arm-none-eabi -mcpu=cortex-m4 -mthumb $(FLAGS) -DPULSE_SMALL -Oz -ffreestanding -fno-builtin -fstack-usage -c src/chat.c -o build/chat-arm-small.o
+	clang -target arm-none-eabi -mcpu=cortex-m4 -mthumb $(FLAGS) -Oz -ffreestanding -fno-builtin -fstack-usage -c $(CORE) -o build/arm.o
+	clang -target arm-none-eabi -mcpu=cortex-m4 -mthumb $(FLAGS) -DPULSE_SMALL -Oz -ffreestanding -fno-builtin -fstack-usage -c $(CORE) -o build/arm-small.o
+
+.PHONY: webtest
+webtest: all web language-test
+	node tests/browser.cjs
+	node tests/chat-browser.cjs
+	node tests/study-browser.cjs
+	node tests/answers.cjs
+	node tests/learning.cjs
+	node tests/archive.cjs
+	$(PYTHON) -B tests/background.py
+
+.PHONY: evaluate
+evaluate: | build
+	$(CC) $(FLAGS) $(CFLAGS) $(CORE) tests/data.c -o build/evaluate
+	$(CC) $(FLAGS) $(CFLAGS) -DPULSE_SMALL $(CORE) tests/data.c -o build/evaluate-small
+	gzip -dc "$(DATA)/digits.csv.gz" | build/evaluate digits build/digits.bin build/digits.pulse
+	gzip -dc "$(DATA)/digits.csv.gz" | build/evaluate-small digits build/digits-small.bin build/digits-small.pulse
+	build/evaluate iris < "$(DATA)/iris.csv"
+	build/evaluate-small iris < "$(DATA)/iris.csv"
+
+CHAT = src/chat.c
+CHAT_HEADER = include/pulse_chat.h
+.PHONY: chat
+chat: build/pulse-chat build/pulse-chat-small
+build/pulse-chat: $(CHAT) $(CHAT_HEADER) src/chat_cli.c | build
+	$(CC) $(FLAGS) $(CFLAGS) $(CHAT) src/chat_cli.c -o $@
+build/pulse-chat-small: $(CHAT) $(CHAT_HEADER) src/chat_cli.c | build
+	$(CC) $(FLAGS) $(CFLAGS) -DPULSE_SMALL $(CHAT) src/chat_cli.c -o $@
+
+build/chat.wasm: $(CHAT) $(CHAT_HEADER) web/chat_bridge.c | build
+	$(WCC) -c $(CHAT) -o build/chat-wasm.o
+	$(WCC) -c web/chat_bridge.c -o build/chat-bridge.o
+	$(ZIG) wasm-ld --no-entry --export-memory --stack-first -z stack-size=8192 --initial-memory=65536 --max-memory=65536 --strip-all build/chat-wasm.o build/chat-bridge.o -o $@
+
+.PHONY: chat-test chat-check
+chat-test: chat
+	$(CC) $(FLAGS) $(CFLAGS) -DPULSE_SMALL $(CHAT) examples/chat_device.c -o build/chat-device
+	./build/chat-device
+	$(CC) $(FLAGS) $(CFLAGS) $(CHAT) tests/chat.c -o build/chat-test
+	./build/chat-test
+	$(CC) $(FLAGS) $(CFLAGS) -DPULSE_SMALL $(CHAT) tests/chat.c -o build/chat-test-small
+	./build/chat-test-small
+chat-check: | build
+	$(CC) $(FLAGS) -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer $(CHAT) tests/chat.c -o build/chat-check
+	./build/chat-check
+	$(CC) $(FLAGS) -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer -DPULSE_SMALL $(CHAT) tests/chat.c -o build/chat-check-small
+	./build/chat-check-small
+
+.PHONY: data mini cloud background-test
+data:
+	$(PYTHON) tools/fetch_data.py
+
+mini: build/chat.wasm models/Pulse-Language.bin | dist
+	$(PYTHON) tools/pack.py --mini
+
+cloud: mini
+	$(PYTHON) tools/cloud.py
+
+background-test:
+	$(PYTHON) -B tests/background.py
