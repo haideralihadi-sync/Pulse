@@ -7,7 +7,7 @@ import ast
 root = Path(__file__).resolve().parents[1]
 code = (root/'web/route.js').read_text()
 vocab = re.search(r"const tokens=\((.*?)\)\.split\(' '\)", code, re.S)[1]
-tokens = ''.join(ast.literal_eval(x.rstrip('+')) for x in vocab.splitlines() if x.strip()).split()
+tokens = ''.join(ast.literal_eval(x.strip().rstrip('+')) for x in vocab.splitlines() if x.strip()).split()
 weights = (root/'models/Route.bin').read_bytes()
 assert len(weights) == (len(tokens)+4)*21 == 1974
 with (root/'build/route.h').open('w') as out:

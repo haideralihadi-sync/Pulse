@@ -2,6 +2,7 @@
 
 ## 2.0.1
 
+- Fix clean terminal builds with Python 3.9, including the macOS Command Line Tools.
 - Finish interrupted browser lesson deletions on reload before searching the archive.
 - Retry temporary study download failures using the same pinned revision on a second host. Keep SHA-256 verification mandatory.
 - Test interrupted deletion and download failure handling. Separate data, native, browser and mobile steps in GitHub Actions and update the test tools.
