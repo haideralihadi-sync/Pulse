@@ -37,6 +37,15 @@ async function core() {
   assert.equal(m.predict(question).entry.sources[0].title,title);
   assert.equal(m.predict('What about light?'),null);
   m.observe({...photo,term:'photochemistry'});assert.equal(m.predict(question),null);
+  const lesson=(term,...texts)=>({term,sources:texts.map(text=>({title:term,text}))});
+  const evidence=lesson(title,'Plants convert light energy into chemical energy in this process.',
+    'Algae grow in water.','Leaves have green pigments.');
+  const partial=lesson('chemical reaction','A chemical process changes substances and releases energy.');
+  for (const rows of [[partial,evidence],[evidence,partial]]) {
+    m.rebuild(rows);
+    assert.equal(m.predict(question)?.entry.term,title);
+    assert.equal(m.predict('chemical reaction')?.entry.term,'chemical reaction');
+  }
   m.rebuild([]);assert.equal(m.predict(question),null);assert.equal(m.bytes,0);  for (const seed of ['AI','Apollo 11','3D printing']) {    const trial=harness();trial.learner.start(seed);await flush();trial.learner.pause();    assert.equal(trial.learner.predict('What is '+seed+'?').entry.term,seed.toLowerCase());  }
   let h=harness(),l=h.learner;
   try {

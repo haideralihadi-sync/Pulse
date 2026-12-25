@@ -36,6 +36,7 @@
       <div class="mc-brand mc-mobile"><svg><use href="#mc-logo"/></svg>Pulse</div>
       <span class="mc-status"><i></i><span id="mcStatus">Offline</span></span>
       <div class="mc-spacer"></div>
+      <button id="mcInspect" aria-haspopup="dialog" title="Inspect a file or pattern locally"><svg><use href="#mc-chip"/></svg>Inspect</button>
       <button class="mc-mobile" id="mcPocket" aria-label="Manage memory"><svg><use href="#mc-layers"/></svg></button>
       <button class="mc-mobile" id="mcPlus" aria-label="New chat"><svg><use href="#mc-plus"/></svg></button>
       <button id="mcPrivate" role="switch" aria-checked="false" title="Start a temporary chat without changing saved memory">Temporary <span></span></button>
@@ -133,6 +134,43 @@
     <div id="mcConfirmLearn" hidden>Stop this tab and remove its browser archive, including all earlier versions? The Mac archive stays.
       <button id="mcKeepLearn">Keep</button><button class="mc-danger" id="mcRemoveLearn">Clear all</button>
     </div>
+  </dialog>
+  <dialog id="mcLab" aria-labelledby="mcLabTitle">
+    <div class="mc-row">
+      <div><small>PULSE 1.5  /  LOCAL ONLY</small><h2 id="mcLabTitle">Inspect &amp; teach</h2></div>
+      <button aria-label="Close inspector" id="mcLabClose"><svg><use href="#mc-cross"/></svg></button>
+    </div>
+    <p>Try an image, a WAV clip, text, code, a sequence or any small file. Nothing here is sent online or executed.</p>
+    <div id="mcDrop">
+      <button id="mcPick"><svg><use href="#mc-plus"/></svg>Choose file</button>
+      <button id="mcMic" hidden>Record 2 s</button>
+      <span id="mcFileNote"></span>
+      <input type="file" id="mcSample" hidden>
+    </div>
+    <textarea id="mcPaste" rows="3" maxlength="16384" spellcheck="false" autocomplete="off" aria-label="Paste input" placeholder="Or paste a sample like 2, 4, 8, 16"></textarea>
+    <div class="mc-row">
+      <select id="mcFormat" aria-label="Input format">
+        <option value="auto">Auto-detect</option><option value="text">Text</option>
+        <option value="code">Code</option><option value="bits">Bits</option>
+        <option value="series">Numbers</option><option value="bytes">Raw bytes</option>
+      </select>
+      <button class="mc-primary" id="mcAnalyze">Inspect sample</button>
+    </div>
+    <div id="mcLabNotice" role="status"></div>
+    <section id="mcObservation" hidden>
+      <small id="mcKind"></small>
+      <canvas id="mcPlot" width="456" height="80" aria-label="Feature preview"></canvas>
+      <div id="mcFacts"></div>
+      <b id="mcDecision"></b>
+      <div class="mc-row">
+        <input id="mcLabel" placeholder="Give it a label" maxlength="32" aria-label="Training label" autocomplete="off">
+        <button class="mc-primary" id="mcTeach">Teach</button>
+      </div>
+      <button id="mcExplain">Show result in chat</button>
+    </section>
+    <details id="mcLabMemory"><summary id="mcLabCount">Learned labels</summary><div id="mcLabelList"></div></details>
+    <details id="mcLabDevice"><summary>Device &amp; limits</summary><p id="mcHardware"></p></details>
+    <p id="mcLabPrivacy">Teaching saves a numeric summary and label in this browser. Keep private samples out of shared profiles.</p>
   </dialog>
   <input type="file" accept=".mchat,application/octet-stream" id="mcImport" hidden>
 </div>

@@ -16,10 +16,11 @@ def embedded(path):
 
 
 chat = read("web/chat.html").split('<!--CHAT-->')[1]
-css = read("web/chat.css")
-script = "\n".join(read("web/"+f+".js") for f in ("language","research","learn","archive","sync","learn-ui","tools","chat"))
+css = read("web/chat.css") + "\n" + read("web/sense.css")
+script = "\n".join(read("web/"+f+".js") for f in ("language","research","learn","archive","sync","learn-ui","tools","route","sense","chat"))
 script = script.replace("__CHAT_WASM__", embedded("build/chat.wasm"))
 script = script.replace("__LANGUAGE__", embedded("models/Pulse-Language.bin"))
+script = script.replace("__SENSE_WASM__", embedded("build/sense.wasm")).replace("__ROUTE__", embedded("models/Route.bin"))
 page = read("web/index.html").replace("<title>Pulse · Learning studio", "<title>Pulse · Offline chat")
 header = page.split("<body>")[0]
 standalone = header.replace("/*STYLE*/", css) + "<body>" + chat + "<script>" + script + "</script></body></html>"

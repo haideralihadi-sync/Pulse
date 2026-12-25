@@ -183,5 +183,5 @@ body{margin:0}
 #chatApp #mcNav{justify-content:space-between}
 #chatApp #mcArchiveNotice{color:#486050}
 
-#chatApp .mc-brand:after{content:"v1";font:600 12px/1.2 system-ui;letter-spacing:0;color:var(--moss);background:#e4efe1;padding:3px 5px;border-radius:6px}
+#chatApp .mc-brand:after{content:"v1.5";font:600 12px/1.2 system-ui;letter-spacing:0;color:var(--moss);background:#e4efe1;padding:3px 5px;border-radius:6px}
 @media(max-width:390px){#chatApp .mc-brand:after{display:none}}

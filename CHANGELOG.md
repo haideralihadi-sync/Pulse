@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0
+
+- Inspect and teach examples of images, audio, text, code, raw bytes, bits and number sequences locally. See the [guide](docs/INSPECT.md).
+- Classify short text formats with a 1,974-byte attention model and reproduce training using Node.
+- Check device capabilities, run a C99 classifier from the terminal and connect a board-owned sensor driver.
+- Ask for predictions in chat, review distance and uncertainty, and manage local labels.
+- Improve research ranking when a relevant passage competes with partial title matches.
+- Preserve existing chat and archive formats. Labels live in a separate browser store.
+
 ## 1.0.0
 
 First open-source release of Pulse, previously developed as Mote.

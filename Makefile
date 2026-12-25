@@ -18,7 +18,7 @@ build/pulse: $(CORE) src/cli.c $(HEADER) | build
 build/pulse-small: $(CORE) src/cli.c $(HEADER) | build
 	$(CC) $(FLAGS) $(CFLAGS) -DPULSE_SMALL $(CORE) src/cli.c -o $@
 
-test: all chat-test language-test
+test: all chat-test language-test sense-test
 	$(CC) $(FLAGS) $(CFLAGS) $(CORE) tests/test.c -o build/test
 	./build/test
 	$(CC) $(FLAGS) $(CFLAGS) -DPULSE_SMALL $(CORE) tests/test.c -o build/test-small
@@ -41,7 +41,7 @@ bench: | build
 
 web: dist/Pulse.html dist/Pulse-Chat.html dist/Pulse-Pocket.html
 
-dist/Pulse.html: web/index.html web/app.js web/style.css web/digits.bin web/chat.html web/chat.css web/chat.js tools/pack.py build/pulse.wasm build/chat.wasm web/language.js models/Pulse-Language.bin web/study.html web/study.css web/study.js build/study.gz tools/pocket.py data/answers.tsv web/tools.js web/research.js web/learn.js web/archive.js web/sync.js web/learn-ui.js web/answers.js | dist
+dist/Pulse.html: web/index.html web/app.js web/style.css web/digits.bin web/chat.html web/chat.css web/chat.js tools/pack.py build/pulse.wasm build/chat.wasm web/language.js models/Pulse-Language.bin web/study.html web/study.css web/study.js build/study.gz tools/pocket.py data/answers.tsv web/tools.js web/research.js web/learn.js web/route.js web/sense.js web/sense.css models/Route.bin build/sense.wasm web/archive.js web/sync.js web/learn-ui.js web/answers.js | dist
 	$(PYTHON) tools/pack.py
 
 build/study.gz: tools/quran_data.py tools/study.py $(wildcard data/quran/*) | build dist
@@ -65,7 +65,7 @@ build/pulse.wasm: $(CORE) $(HEADER) web/bridge.c | build
 
 WCC = ZIG_GLOBAL_CACHE_DIR="$(CURDIR)/build/zig-cache" $(ZIG) cc -target wasm32-freestanding $(FLAGS) -Oz -fno-builtin
 
-arm: | build
+arm: sense-arm | build
 	clang -target arm-none-eabi -mcpu=cortex-m4 -mthumb $(FLAGS) -Oz -ffreestanding -fno-builtin -fstack-usage -c src/language.c -o build/language-arm.o
 	clang -target arm-none-eabi -mcpu=cortex-m4 -mthumb $(FLAGS) -Oz -ffreestanding -fno-builtin -fstack-usage -c src/chat.c -o build/chat-arm.o
 	clang -target arm-none-eabi -mcpu=cortex-m4 -mthumb $(FLAGS) -DPULSE_SMALL -Oz -ffreestanding -fno-builtin -fstack-usage -c src/chat.c -o build/chat-arm-small.o
@@ -80,6 +80,8 @@ webtest: all web language-test
 	node tests/answers.cjs
 	node tests/learning.cjs
 	node tests/archive.cjs
+	node tests/sense.cjs
+	node tools/train_route.cjs --check
 	$(PYTHON) -B tests/background.py
 
 .PHONY: evaluate
@@ -123,7 +125,7 @@ chat-check: | build
 data:
 	$(PYTHON) tools/fetch_data.py
 
-mini: build/chat.wasm models/Pulse-Language.bin | dist
+mini: build/chat.wasm build/sense.wasm models/Pulse-Language.bin models/Route.bin | dist
 	$(PYTHON) tools/pack.py --mini
 
 cloud: mini
@@ -131,3 +133,27 @@ cloud: mini
 
 background-test:
 	$(PYTHON) -B tests/background.py
+
+.PHONY: sense sense-test sense-arm train-route
+sense: build/pulse-sense
+build/pulse-sense: src/sense.c include/pulse_sense.h src/sense_cli.c | build
+	$(CC) $(FLAGS) $(CFLAGS) src/sense.c src/sense_cli.c -o $@
+
+build/sense.wasm: src/sense.c include/pulse_sense.h web/sense_bridge.c | build
+	$(WCC) -c src/sense.c -o build/sense.o
+	$(WCC) -c web/sense_bridge.c -o build/sense-bridge.o
+	$(ZIG) wasm-ld --no-entry --export-memory --stack-first -z stack-size=4096 --initial-memory=65536 --max-memory=65536 --strip-all build/sense.o build/sense-bridge.o -o $@
+
+sense-test: sense
+	$(CC) $(FLAGS) -O1 -fsanitize=address,undefined -fno-omit-frame-pointer src/sense.c tests/sense.c -o build/sense-test
+	./build/sense-test
+	$(CC) $(FLAGS) $(CFLAGS) src/sense.c examples/sensor.c -o build/sensor
+	./build/sensor
+	./build/pulse-sense --device
+
+sense-arm: | build
+	clang -target arm-none-eabi -mcpu=cortex-m4 -mthumb $(FLAGS) -Oz -ffreestanding -fno-builtin -fstack-usage -c src/sense.c -o build/sense-arm.o
+	clang -target arm-none-eabi -mcpu=cortex-m4 -mthumb $(FLAGS) -Oz -ffreestanding -fno-builtin -c examples/sensor.c -o build/sensor-arm.o
+
+train-route:
+	node tools/train_route.cjs

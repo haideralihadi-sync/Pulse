@@ -51,7 +51,13 @@ function pulseTopicModel() {
         const idf=1+Math.log((classes.size+1)/(1+df));
         value+=idf*Math.log1p(weights[index(t)]/16);
       }
-      const score=value/terms.length+(exact?10:named?2:0)+.25*(entry.rating||0);
+      // Multiple sources can dilute the mean. Reward a single passage that
+      // covers the question over scattered matches and partial title overlap.
+      const coverage=Math.max(0,...entry.sources.map(s=>{
+        const tokens=new Set(words(s.text));
+        return hits.filter(t=>tokens.has(t)).length/terms.length;
+      }));
+      const score=value/terms.length+2*coverage+(exact?10:named?2:0)+.25*(entry.rating||0);
       scores.push({entry,hits,score,exact,named});
     }
     scores.sort((a,b)=>b.score-a.score);

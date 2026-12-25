@@ -34,6 +34,7 @@ jobs:
         run: |
           make data
           make check
+          make sense-arm
       - name: Check web, archive, Mac scheduler logic and offline mobile chat
         run: |
           make webtest

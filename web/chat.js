@@ -120,10 +120,10 @@ function launchChat() {
     if (!temp) buttons.push(button('Saved research',tools.manage));
     if (!$('Studio').hidden) buttons.push(button('Learning studio',()=>{dialog.close();studio(true);}));
     buttons.push(button('Erase memory',()=>confirmAction('Erase chat memory?',
-        'This clears the transcript, saved facts, questions, learned completions, web lessons, search cache and relevance ratings for this mode. Studio data stays.','Erase',()=>{
+        'This clears the transcript, saved facts, questions, learned completions, inspection labels, web lessons, search cache and relevance ratings for this mode. Studio data stays.','Erase',()=>{
           engine.reset(); tools.reset(true); newThread(); relearn();
           if (!temp) {
-            try { localStorage.removeItem(storage); localStorage.removeItem(storage+'.personal'); transient=false; warn(''); }
+            try { inspector.clear(); localStorage.removeItem(storage); localStorage.removeItem(storage+'.personal'); transient=false; warn(''); }
             catch { warn('Could not remove browser storage. Clear site data to remove an older copy.'); }
           }
           refresh();
@@ -186,6 +186,9 @@ function launchChat() {
   }
   function send(message) {
     message=message.trim();
+    if (inspector.handle(message)) {
+      input.value='';complete();return;
+    }
     if (!message || !put(message)) return;
     if (!transient) warn('');
     const eligible=!engine.private_input() && !/^(?:don['’]t|do not) remember\b/i.test(message);
@@ -319,6 +322,7 @@ function launchChat() {
   } catch {
     transient=true; warn('Local memory unavailable or unreadable. Export this session to keep it.');
   }
+  const inspector=setupInspector({$,el,button,log,decode,isTemp:()=>temp});
   tools=setupPulseTools({$,el,button,modal,dialog,input,log,warn,complete,invalidateActions,openStudy,isTemp:()=>temp,storeOK:()=>!transient});
   orb(); refresh(); relearn();
   if(!transient) {

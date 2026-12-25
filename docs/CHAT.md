@@ -79,7 +79,7 @@ For firmware, compile [src/chat.c](../src/chat.c) with [include/pulse_chat.h](..
 
 Allow additional RAM for an input line of up to 383 bytes plus its terminator, the call stack, the host application and optional snapshot buffers. Native measurements use Apple Clang 21 on an Intel Mac and a Thumb Cortex-M4 cross-build with `-Oz`. The ARM objects had no unresolved symbols. Hardware stack high-water marks and physical device performance have not been measured.
 
-The standalone HTML page is about 164 KiB on disk, including the 7,632-byte base model. Its WebAssembly binary uses a fixed 64 KiB linear memory page. Personal weights occupy an additional 4 KiB in memory per active profile. Temporary mode creates a second instance. Browser, JavaScript and graphics memory are additional. For the lowest RAM use, embed the native core.
+The standalone HTML page is about 197 KiB on disk, including the 7,632-byte base model. Chat uses one fixed 64 KiB WebAssembly page. [Inspect](INSPECT.md) creates another 64 KiB page on first analysis. Personal weights occupy an additional 4 KiB in memory per active profile. Temporary mode creates a second instance. Browser, JavaScript and graphics memory are additional. For the lowest RAM use, embed the native core.
 
 ## Verification
 

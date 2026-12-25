@@ -67,7 +67,7 @@ One KiB is 1,024 bytes. The model size is the persistent working state in RAM. S
 
 The ARM figures come from cross-compiling with Apple Clang 21, Thumb Cortex-M4, `-Oz` and `-ffreestanding`. Both objects had no unresolved symbols. Stack estimates sum the reported frames for `mt_ask`, `find_word` and `equal_span`. They exclude application calls and interrupt handlers. Reserve additional headroom and check your own linker map and stack usage. No physical microcontroller or phone was tested.
 
-The full edition is about 2.25 MiB on disk. Pocket takes about 888 KiB and compact chat about 164 KiB. The embedded studio WebAssembly module is about 10 KiB before base64 and uses one fixed 64 KiB memory page. The chat module has separate memory. The browser, JavaScript, drawing surface and local storage use additional memory. Opening Quran study decompresses the edition and builds indexes that require many more megabytes. For a board with a few KiB of RAM, use the native core directly.
+The full edition is about 2.29 MiB on disk. Pocket takes about 921 KiB and compact chat about 197 KiB. The embedded studio WebAssembly module is about 10 KiB before base64 and uses one fixed 64 KiB memory page. The chat module has separate memory. The browser, JavaScript, drawing surface and local storage use additional memory. Opening Quran study decompresses the edition and builds indexes that require many more megabytes. For a board with a few KiB of RAM, use the native core directly.
 
 ## Native quick start
 

@@ -1,0 +1,35 @@
+#chatApp #mcInspect{background:var(--lite);color:var(--deep);border:1px solid var(--line);font-size:13px}
+#chatApp #mcLab{font:inherit;max-height:93dvh;overflow:auto;overscroll-behavior:contain;color:#15241d;width:min(94vw,504px);padding:23px;border:0;border-radius:22px;margin:auto;box-shadow:0 16px 80px #122b1f30}
+#mcLab::backdrop{background:#071f1770;backdrop-filter:blur(4px)}
+#chatApp #mcLab h2{font-size:25px;letter-spacing:-1px;line-height:1.25}
+#mcLab small{font:600 11px var(--code);letter-spacing:1.2px;color:var(--moss)}
+#mcLab .mc-row{justify-content:space-between;gap:10px}
+#chatApp #mcLab p,#mcLabNotice,#mcFileNote{font-size:13px;color:#506957;line-height:1.5;margin:10px 0}
+#chatApp #mcDrop{display:flex;align-items:center;gap:14px;border:1px dashed #8aad98;border-radius:14px;padding:10px;background:#f6faf3;overflow-wrap:anywhere}
+#chatApp #mcDrop{flex-wrap:wrap;gap:7px}
+#chatApp #mcDrop button{background:white;color:var(--deep);border-color:var(--line);flex-shrink:0}
+#chatApp #mcDrop button[aria-pressed=true]{color:#a52432;background:#fff1ee}
+#chatApp #mcFileNote{margin:0 4px;overflow-wrap:anywhere}
+#chatApp #mcDecision{white-space:pre-line}
+#mcLab textarea,#mcLab input,#mcLab select{width:100%;min-width:0;font:inherit;font-size:16px;color:inherit;border:1px solid #c5d4ca;border-radius:10px;background:white;padding:9px 11px}
+#chatApp #mcPaste{display:block;resize:vertical;margin:10px 0;font:14px/1.45 var(--code)}
+#mcLab .mc-primary{min-width:max-content}
+#mcLabNotice:empty{display:none}
+#mcObservation{border-radius:15px;margin-top:12px;padding:15px;background:linear-gradient(125deg,#eef8ed,#e1f1e5);overflow-wrap:anywhere}
+#mcPlot{display:block;width:100%;height:66px;margin:10px 0}
+#mcFacts,#mcHardware{white-space:pre-line;font-size:14px}
+#mcDecision{display:block;color:var(--deep);font-size:14px;margin:10px 0}
+#chatApp #mcExplain{padding-left:0;color:var(--deep)}
+#chatApp #mcLab details{padding:11px 1px;border-bottom:1px solid var(--line);font-size:14px}
+#mcLab summary{color:#284c3a;cursor:pointer;font-weight:600}
+#mcLabelList{overflow-wrap:anywhere}
+#mcLab #mcLabelList button{color:#9b3434;flex-shrink:0}
+@media(max-width:520px){
+ #chatApp #mcLab{padding:15px}
+ #chatApp #mcInspect{padding:5px 7px;font-size:12px}
+ #chatApp #mcInspect svg{display:none}
+ #chatApp #mcPaste{font-size:16px}
+ #chatApp .mc-bar{gap:2px;padding-left:9px;padding-right:9px}
+ #chatApp .mc-mobile.mc-brand{font-size:20px;gap:5px;padding:0}
+}
+@media(max-width:360px){#chatApp .mc-mobile.mc-brand{font-size:0;gap:0}#chatApp #mcPocket,#chatApp #mcPlus{padding:5px}}

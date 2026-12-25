@@ -8,9 +8,9 @@ Open one of these private launchers under `~/Library/Application Support/Pulse/`
 
 | Launcher | App loaded | Included |
 |---|---:|---|
-| Pulse Mini.html | 164 KiB | Chat, research and saved lessons |
-| Pulse Pocket.html | 888 KiB | Adds the numbered Arabic and English Quran and cited study notes |
-| Open Pulse.html | 2.25 MiB | Adds word study, the reader and the learning studio |
+| Pulse Mini.html | 197 KiB | Chat, research and saved lessons |
+| Pulse Pocket.html | 921 KiB | Adds the numbered Arabic and English Quran and cited study notes |
+| Open Pulse.html | 2.29 MiB | Adds word study, the reader and the learning studio |
 
 Keep these launchers private. Each contains a local access key. Use a launcher again if a bookmark loses its session. The distribution files in `dist/` are standalone browser editions without the Mac connection. The portable source kit excludes machine credentials and learned data. A browser can give a local file and the Mac app different storage. To move your existing personal chat facts use **Manage memory → Export** in the original page and **Import** in the new page. Import replaces the destination chat facts. Browser archives and personal word weights stay in their original profile.
 

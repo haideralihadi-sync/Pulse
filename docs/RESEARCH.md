@@ -4,9 +4,9 @@ Start with `dist/Pulse-Pocket.html`. The entire app is a single file. Open it in
 
 | Edition | File size, approximately | Included |
 |---|---:|---|
-| `dist/Pulse-Pocket.html` | 888 KiB | Offline Quran answers, all numbered ayahs in Arabic and English, chat and optional web research |
-| `dist/Pulse.html` | 2.25 MiB | Everything in Pocket plus word glosses, morphology, syntax links, practice and the learning studio |
-| `dist/Pulse-Chat.html` | 164 KiB | Chat, local calculations, unit conversion and optional web research. Quran data is excluded. |
+| `dist/Pulse-Pocket.html` | 921 KiB | Offline Quran answers, all numbered ayahs in Arabic and English, chat and optional web research |
+| `dist/Pulse.html` | 2.29 MiB | Everything in Pocket plus word glosses, morphology, syntax links, practice and the learning studio |
+| `dist/Pulse-Chat.html` | 197 KiB | Chat, local calculations, unit conversion and optional web research. Quran data is excluded. |
 
 These sizes describe files on disk. The browser and decompressed indexes use additional megabytes of memory. A 7,632-byte character predictor alone cannot store and retrieve the full edition. Only the browser builds have these research tools. The native C chat library remains usable without browser or network support.
 
@@ -26,7 +26,7 @@ The first topic can come from 32 built-in starters or a previous lesson. Pulse u
 
 ### What changes on the device
 
-[The classifier](../web/learn.js) learns one 512-byte vector per topic. It encodes terms from the topic name, source titles and excerpt bodies, averaging the source vectors incrementally. At query time, rare matching terms have more influence. A separate spelling check prevents a hash collision alone from counting as evidence. A topic name or multiple matching terms can retrieve a lesson. Close ties without an exact match are rejected. Pulse puts the excerpt with the most matching terms first. It can miss synonyms or retrieve a related passage that fails to answer the question. This is supervised topic matching using search results as examples. It cannot establish factual truth, produce a new general language model or guarantee improvement with each search.
+[The classifier](../web/learn.js) learns one 512-byte vector per topic. It encodes terms from the topic name, source titles and excerpt bodies, averaging the source vectors incrementally. At query time, rare matching terms and coverage of the query by a single passage have more influence. A separate spelling check prevents a hash collision alone from counting as evidence. A topic name or multiple matching terms can retrieve a lesson. Close ties without an exact match are rejected. Pulse puts the excerpt with the most matching terms first. It can miss synonyms or retrieve a related passage that fails to answer the question. This is supervised topic matching using search results as examples. It cannot establish factual truth, produce a new general language model or guarantee improvement with each search.
 
 The fast browser cache holds up to 24 topics and 48 KiB of UTF-8 JSON. Recent model weights use up to 12 KiB. New accepted lessons go into a separate indexed browser archive before older topics leave the cache. Older lessons remain available for local retrieval and browsing. Chat scores a small group of candidates on demand. Browser objects, the index, extra temporary weights and archived evidence require additional space. A full archive pauses new learning. Browser storage can be evicted or cleared, particularly for local files. Use the same browser profile and file path. These records are unencrypted and excluded from chat exports.
 

@@ -2,6 +2,13 @@
 
 ```mermaid
 flowchart LR
+  Sample[Selected file, clip or paste] --> Router[Format checks and learned attention]
+  Router --> Sense[C99 feature encoder]
+  Driver[Board driver] --> Sense
+  Sense --> Decision[Match or abstain]
+  Decision --> Teach[Explicit teaching]
+  Teach --> Labels[(Local prototypes)]
+  Labels --> Decision
   Input[Message] --> Core[C99 chat via WebAssembly]
   Core --> Local[Personal memory]
   Core --> Lookup[Local lesson matching]
@@ -17,7 +24,9 @@ flowchart LR
   Feed --> Archive
 ```
 
-## Two data paths
+## Data paths
+
+[Inspect](INSPECT.md) accepts a bounded local sample. The [format model](../web/route.js) chooses among prose and five code or structured formats. Image dimensions and audio headers are checked before decoding. The [C99 encoder](../src/sense.c) makes a 64-byte vector. Learning updates a single label in the matching format. The inspector has no web search or tool execution path. A browser device hint affects file limits. Boards explicitly supply their memory budget, input format and read callback.
 
 A message is processed locally. The browser can train completion weights, apply a learned rule, search a study pack or retrieve earlier evidence. The separate chat web switch allows unanswered public questions to reach external providers. Personal chat transcripts have no upload route on the sync host.
 

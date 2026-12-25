@@ -70,7 +70,7 @@ The network has 7,380 parameters. Each of five blocks is quantized to signed byt
 
 ## Size and reproduction
 
-The compressed study payload is 1,557,212 bytes in this build. Encoding it into the self-contained HTML, together with chat and studio, produces about 2.25 MiB. The pocket page takes about 888 KiB. The compact chat page takes about 164 KiB and omits the reader. Browser RAM use is larger than file size. A full browser plus the in-memory text and search indexes cannot operate in a few KiB.
+The compressed study payload is 1,557,212 bytes in this build. Encoding it into the self-contained HTML, together with chat and studio, produces about 2.29 MiB. The pocket page takes about 921 KiB. The compact chat page takes about 197 KiB and omits the reader. Browser RAM use is larger than file size. A full browser plus the in-memory text and search indexes cannot operate in a few KiB.
 
 The separate [C inference library](../src/language.c) reads the model from caller-owned memory, which can be read-only flash. Validate it with `ml_valid`, initialize an eight-byte context with `ml_begin`, then call `ml_predict` before feeding each actual code point to `ml_push`. Field identifiers 1, 2 and 3 select Arabic, glosses and English translation. Use a trusted model with the published hash and IEEE binary32 support. The Cortex-M4 cross-build produced 596 bytes of code and constants for the predictor and reported a 176-byte prediction stack frame. Firmware, input decoding, hardware support, interrupts and the model itself require additional space. A physical board has not been tested.
 
