@@ -9,7 +9,7 @@
 #include <ctype.h>
 #include "pulse_chat.h"
 #include "pulse_sense.h"
-#define TERM_VERSION "2.0.0"
+#define TERM_VERSION "2.0.1"
 #define TOPIC 80
 #define LINE 2048
 #define DEPTH 12

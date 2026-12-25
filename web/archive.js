@@ -52,9 +52,36 @@ function pulseArchive(internet) {
   async function count() {
     await transaction(false,s=>{s.count().onsuccess=e=>{localCount=e.target.result;};});
   }
+  // The recent cache is cleared synchronously, but a navigation can abort the
+  // IndexedDB commit. Keep the intent until commit and replay it before reads.
+  const pendingKey='mote.lessons.removing';
+  function pending() {
+    try {
+      const terms=JSON.parse(localStorage.getItem(pendingKey));
+      if(Array.isArray(terms)&&terms.every(t=>t===null||typeof t==='string')) return terms;
+    } catch { /* IndexedDB may still be available without localStorage. */ }
+    return [];
+  }
+  async function erase(terms) {
+    await transaction(true,s=>{
+      if(terms.includes(null)) {s.clear();return;}
+      for(const term of terms) {
+        const request=s.index('term').openKeyCursor(IDBKeyRange.only(term));
+        request.onsuccess=()=>{
+          const cursor=request.result;
+          if(cursor) {s.delete(cursor.primaryKey);cursor.continue();}
+        };
+      }
+    });
+    try {
+      if(localStorage.getItem(pendingKey)===JSON.stringify(terms)) localStorage.removeItem(pendingKey);
+    } catch { /* Replaying a completed deletion is safe. */ }
+  }
   function restore(rows) {
     ready=(async()=>{
+      const terms=pending();
       if(rows.length) await transaction(true,s=>{for(const row of rows) s.put(indexed(row));});
+      if(terms.length) await erase(terms);
       await count();
     })();
     return ready;
@@ -70,17 +97,13 @@ function pulseArchive(internet) {
     await transaction(true,s=>{for(const row of rows) s.put(indexed(clean(row,'browser')));});
     await count();
   }
-  async function remove(term) {
-    await ready;
-    await transaction(true,s=>{
-      if(!term) {s.clear();return;}
-      const request=s.index('term').openKeyCursor(IDBKeyRange.only(term));
-      request.onsuccess=()=>{
-        const cursor=request.result;
-        if(cursor) {s.delete(cursor.primaryKey);cursor.continue();}
-      };
-    });
-    await count();
+  function remove(term) {
+    const previous=pending();
+    const terms=term&&!previous.includes(null)?[...new Set([...previous,term])]:[null];
+    try {localStorage.setItem(pendingKey,JSON.stringify(terms));}
+    catch { /* Still attempt the actual deletion if storage is full. */ }
+    ready=ready.then(()=>erase(terms)).then(count);
+    return ready;
   }
   function clean(row,origin) {
     const {term,at,sources,parent,next,rating}=row;

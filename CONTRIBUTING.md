@@ -19,6 +19,7 @@ Pulse welcomes small, testable improvements. Use the bug form for failures and t
 | Inspector and format model | `make mini && node tests/sense.cjs && node tools/train_route.cjs --check` |
 | Portable chat and its small profile | `make chat-test` |
 | Research scheduler with fake services | `make background-test` |
+| Download retries and checksums without network access | `python3 -B tests/fetch_data.py` |
 | Native engines, CLI and sanitizers | `make data && make check` |
 | Browser and reference tests | `make data && make webtest` |
 | Sync, paging and offline mobile relaunch | `npm run test:cloud` |

@@ -60,6 +60,32 @@ const assert=require('node:assert/strict');
     await p.reload();await p.click('#mcLearn');
     await p.fill('#mcFilter','photosynthesis');await p.click('#mcFind');
     await p.waitForFunction(()=>document.getElementById('mcArchiveNotice').textContent.includes('No matching'));
+    // An interrupted topic deletion must remove every revision and preserve
+    // unrelated lessons when the archive opens again.
+    const recovery=await p.evaluate(async()=>{
+      const archive=pulseArchive(pulseResearch());
+      await archive.restore([]);
+      const before=archive.count;
+      const [row]=await archive.read('browser');
+      for(const at of [1,2]) await archive.save({...row,at,term:'testsubject'});
+      const original=IDBIndex.prototype.openKeyCursor;
+      let interrupted=false;
+      try {
+        IDBIndex.prototype.openKeyCursor=function(...args) {
+          const request=original.apply(this,args);
+          this.objectStore.transaction.abort();
+          return request;
+        };
+        await archive.remove('testsubject');
+      } catch {interrupted=true;}
+      finally {IDBIndex.prototype.openKeyCursor=original;}
+      const reopened=pulseArchive(pulseResearch());
+      await reopened.restore([]);
+      return {interrupted,before,after:reopened.count,left:(await reopened.read('browser','testsubject')).length};
+    });
+    assert.ok(recovery.interrupted&&recovery.before>0);
+    assert.equal(recovery.after,recovery.before);
+    assert.equal(recovery.left,0);
     assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
     console.log('155 lessons retained, including earlier versions, with 24 recent in memory. Offline chat, paging, and explicit deletion passed.');
   } finally {await browser.close();}

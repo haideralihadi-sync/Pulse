@@ -14,17 +14,25 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Test native terminal with offline fixtures
         run: |
           make terminal-check
           build/pulse-terminal --bench
-      - uses: actions/setup-node@v4
+      - name: Check study download retries and verification offline
+        run: python -B tests/fetch_data.py
+      - name: Download and verify pinned study inputs
+        run: make data
+      - name: Check native engines and both profiles
+        run: |
+          make check
+          make sense-arm
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -34,22 +42,18 @@ jobs:
           echo "ZIG=$(python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__path__[0]) / "zig")')" >> "$GITHUB_ENV"
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium
-      - name: Check native engines and both profiles
-        run: |
-          make data
-          make check
-          make sense-arm
-      - name: Check web, archive, Mac scheduler logic and offline mobile chat
-        run: |
-          make webtest
-          npm run test:cloud
+      - name: Check web, archive and Mac scheduler logic
+        run: make webtest
+      - name: Check sync and offline mobile chat
+        run: npm run test:cloud
       - name: Assemble portable files
         run: |
           python tools/bundle.py
-          sha256sum dist/Pulse-Chat.html dist/worker.mjs dist/Pulse-*.zip > dist/SHA256SUMS
-      - uses: actions/upload-artifact@v4
+          sha256sum build/pulse-terminal dist/Pulse-Chat.html dist/worker.mjs dist/Pulse-*.zip > dist/SHA256SUMS
+      - uses: actions/upload-artifact@v7
         with:
           name: pulse-portable
+          if-no-files-found: error
           path: |
             build/pulse-terminal
             dist/Pulse-Chat.html

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- Finish interrupted browser lesson deletions on reload before searching the archive.
+- Retry temporary study download failures using the same pinned revision on a second host. Keep SHA-256 verification mandatory.
+- Test interrupted deletion and download failure handling. Separate data, native, browser and mobile steps in GitHub Actions and update the test tools.
+
 ## 2.0.0
 
 - Run the native terminal assistant with `pulse`. Install for one account with `make install`.

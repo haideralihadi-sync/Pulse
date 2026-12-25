@@ -78,7 +78,7 @@ Build with Python 3.9+ and Zig 0.13.0. Open the generated HTML directly in a bro
 | Pocket | `make data && make web` | `dist/Pulse-Pocket.html` · adds 6,236 numbered Arabic and English ayahs |
 | Full | Same as Pocket | `dist/Pulse.html` · adds word study, practice and the learning studio |
 
-If Zig is outside your PATH, add `ZIG=/path/to/zig` to the Make command. **Data download** contacts two pinned upstream repositories and checks every input against [the manifest](data/quran/manifest.json). Review the [third-party notices](NOTICE.md) before redistributing an edition. Generated study pages are excluded from Git.
+If Zig is outside your PATH, add `ZIG=/path/to/zig` to the Make command. **Data download** fetches pinned revisions from GitHub and retries temporary outages through jsDelivr. Both paths require the SHA-256 checksums in [the manifest](data/quran/manifest.json). Review the [third-party notices](NOTICE.md) before redistributing an edition. Generated study pages are excluded from Git.
 
 ### Research and offline phones
 

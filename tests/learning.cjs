@@ -189,16 +189,34 @@ async function browserChecks() {
       await click(width<=850?'Plus':'New');assert.ok(await p.isHidden('#mcProgress'));
       await ctx.setOffline(false);
       await click('Learn');assert.ok(await p.isVisible('#mcLearnStart'));
+      if(width===320) {
+        // Simulate losing the IndexedDB transaction when the user reloads
+        // immediately after erasing memory. The recent cache is already empty.
+        await p.evaluate(()=>{
+          IDBObjectStore.prototype.clear=function() {
+            window.clearInterrupted=true;
+            this.transaction.abort();
+          };
+        });
+      }
       if(width!==320) {
         await click('ClearLearn');await click('RemoveLearn');await click('LearnClose');
       } else {
         await click('LearnClose');await click('Pocket');
         await p.locator('#mcControls').getByText('Erase memory').click();
         await p.locator('#mcControls').getByText('Erase',{exact:true}).click();
+        await p.waitForFunction(()=>window.clearInterrupted);
       }
       assert.equal((await get()).entries.length,0);
       assert.equal((await get()).attempts,n/2);
-      await p.reload();assert.doesNotMatch(await send(question),/From self-learning/);
+      await p.reload();
+      await click('Learn');await click('Find');
+      await p.waitForFunction(()=>document.querySelector('#mcArchiveNotice').textContent.includes('No matching')||
+        document.querySelector('#mcOlder summary'));
+      assert.equal(await p.locator('#mcOlder summary').count(),0,file+' still has archived lessons after erasure');
+      assert.equal(await p.evaluate(()=>localStorage.getItem('mote.lessons.removing')),null);
+      await click('LearnClose');
+      assert.doesNotMatch(await send(question),/From self-learning/);
       assert.equal(calls.length,n);assert.deepEqual(errors,[]);
       await ctx.close();console.log(file,width,'research control, mobile layout, consent, isolation and offline recall passed');
     }
