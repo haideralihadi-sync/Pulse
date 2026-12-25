@@ -9,7 +9,7 @@
 #include <ctype.h>
 #include "pulse_chat.h"
 #include "pulse_sense.h"
-#define TERM_VERSION "2.0.1"
+#define TERM_VERSION "2.1.0"
 #define TOPIC 80
 #define LINE 2048
 #define DEPTH 12
@@ -34,6 +34,7 @@ int plan(pulse *p,char *s);
 int inspect(pulse *p,char *s);
 int archive(pulse *p,const char *s,int explicit_request);
 int scripture(pulse *p,const char *s);
+int reading(pulse *p,char *line,int automatic);
 void device(void);
 int benchmark(void);
 #endif

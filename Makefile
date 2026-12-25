@@ -158,7 +158,7 @@ sense-arm: | build
 train-route:
 	node tools/train_route.cjs
 
-TERMINAL_SRC = src/terminal/main.c src/terminal/reason.c src/terminal/plan.c src/terminal/inspect.c src/terminal/knowledge.c src/sense.c src/device.c src/chat.c
+TERMINAL_SRC = src/terminal/main.c src/terminal/reason.c src/terminal/plan.c src/terminal/inspect.c src/terminal/knowledge.c src/terminal/features.c src/terminal/selector.c src/terminal/reader.c src/sense.c src/device.c src/chat.c
 TERMINAL_LIBS = -lsqlite3 -lm
 ifeq ($(shell uname -s),Darwin)
 TERMINAL_LIBS += -framework CoreFoundation -framework CoreGraphics -framework ImageIO
@@ -167,12 +167,21 @@ endif
 terminal: build/pulse-terminal
 build/route.h: tools/route_header.py models/Route.bin web/route.js | build
 	$(PYTHON) tools/route_header.py
-build/pulse-terminal: $(TERMINAL_SRC) src/terminal/pulse.h include/pulse_sense.h include/pulse_chat.h build/route.h | build
+build/reader_weights.h: tools/reader_header.py models/Reader.bin models/Reader.json | build
+	$(PYTHON) tools/reader_header.py
+build/pulse-terminal: $(TERMINAL_SRC) src/terminal/pulse.h src/terminal/reading.h include/pulse_sense.h include/pulse_chat.h build/route.h build/reader_weights.h | build
 	$(CC) $(FLAGS) $(CFLAGS) -Ibuild $(TERMINAL_SRC) $(TERMINAL_LIBS) -o $@
 terminal-test: terminal
 	$(PYTHON) tests/terminal.py build/pulse-terminal
 terminal-study:
 	$(PYTHON) tools/terminal_study.py
+.PHONY: terminal-reader train-reader evaluate-reader
+terminal-reader:
+	$(PYTHON) -B tools/reader_index.py
+train-reader:
+	$(PYTHON) tools/train_reader.py
+evaluate-reader: build/reader_weights.h
+	$(PYTHON) -B tools/evaluate_reader.py
 install: terminal
 	$(PYTHON) tools/install_terminal.py
 

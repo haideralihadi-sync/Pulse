@@ -23,6 +23,7 @@ jobs:
       - name: Test native terminal with offline fixtures
         run: |
           make terminal-check
+          python -B tests/colab.py
           build/pulse-terminal --bench
       - name: Check study download retries and verification offline
         run: python -B tests/fetch_data.py

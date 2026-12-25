@@ -95,6 +95,7 @@ static void help(void) {
     "  /focus           /memory   /review   /ask         /new     /quit\n"
     "  /goal publish    /needs publish <- test    /done test    /next    /goals\n"
     "  /search topic    /quran 2:153    /quran patience    /device\n"
+    "  /read QUESTION | PASSAGE         /wiki QUESTION\n"
     "  /series 1 2 4 8  /bits 0101      /code TEXT         /text TEXT\n"
     "  /inspect FILE    /bytes FILE     /rgb FILE          /labels\n"
     "  /teach LABEL /inspect FILE       /teach LABEL /bits 0101    /unlabel ID\n"
@@ -136,6 +137,7 @@ static void turn(pulse *p,char *line) {
     }
     if (!strncmp(s,"/search ",8)) {archive(p,trim(s+8),1);return;}
     if (!strncmp(s,"/quran ",7)) {scripture(p,trim(s+7));return;}
+    if (reading(p,s,0)) return;
     if (!strncasecmp(s,"explain ",8)&&isdigit((unsigned char)s[8])&&strchr(s+8,':')) {scripture(p,trim(s+8));return;}
     if (inspect(p,s)||plan(p,s)||reason(p,s)) return;
     load_chat(p);
@@ -156,7 +158,8 @@ static void turn(pulse *p,char *line) {
     mc_reply reply;
     if (strlen(s)>=MC_INPUT||!mc_chat(&p->memory,&p->session,s,&reply)) {puts("Use up to 383 bytes for chat.");return;}
     if (reply.type!=MC_PRIVATE) save_chat(p);
-    if ((reply.type==MC_UNKNOWN || (reply.type==MC_TALK&&strstr(reply.text,"not sure"))) && archive(p,s,0)) return;
+    if ((reply.type==MC_UNKNOWN || (reply.type==MC_TALK&&strstr(reply.text,"not sure"))) &&
+        (archive(p,s,0)||reading(p,s,1))) return;
     puts(reply.text);
 }
 int benchmark(void) {

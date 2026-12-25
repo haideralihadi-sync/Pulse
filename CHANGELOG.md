@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0
+
+- Select a supporting sentence from supplied text with `/read`. The embedded reader uses 1,928 bytes of weights and threshold data.
+- Add `/wiki` and optional local retrieval from a 20,239-paragraph public index. Temporary mode excludes the index.
+- Include the [model evaluation, training procedure and Google Colab MCP setup](docs/READER.md). Run native inference without a Google login.
+
 ## 2.0.1
 
 - Fix clean terminal builds with Python 3.9, including the macOS Command Line Tools.

@@ -7,7 +7,7 @@
 
 Pulse learns from examples on your computer. Give it a few facts, ask how it arrived at an answer, or teach it a sound or bit pattern. It can propose a hypothesis, ask for a missing observation and pick the next step in a goal. The terminal program runs offline with native C and SQLite. It never needs a browser or a service account.
 
-[Terminal manual](docs/TERMINAL.md) · [Design and brain research](docs/BRAIN.md) · [Architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Terminal manual](docs/TERMINAL.md) · [Reader and Colab training](docs/READER.md) · [Design and brain research](docs/BRAIN.md) · [Architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## Install
 
@@ -36,6 +36,16 @@ Can Pip fly?
 ```
 
 The second answer uses the direct exception. Change the facts with `/facts` and `/forget ID`. Use `/help` for all commands. For the optional Quran pack, run `make data && make terminal-study` once and ask `/quran 2:153`. Study data has [separate terms](NOTICE.md).
+
+## Read a passage offline
+
+Pulse 2.1 includes a 1,928-byte sentence selector trained on Google Colab. Try a question and a passage in one turn.
+
+```sh
+pulse --temporary '/read When did the library open? | The library opened in 1998. It has a green roof.'
+```
+
+For a separate public index, run `make terminal-reader` once and try `pulse '/wiki What is the capital of France?'`. The 31 MiB index contains historical Wikipedia excerpts. Review the [evaluation and limitations](docs/READER.md) before relying on a match. The optional Colab client is for training only.
 
 Pulse uses a limited grammar, explicit connections and small classifiers. It can be wrong. It has no general language model and makes no human-level performance claim. Local memory is unencrypted. Avoid private secrets. The optional, independently installed research worker has its own [controls](docs/BACKGROUND.md).
 

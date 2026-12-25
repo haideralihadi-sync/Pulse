@@ -80,6 +80,19 @@ with tempfile.TemporaryDirectory() as td:
         db.execute('INSERT INTO words VALUES(?,?,?)',('photosynthesis','Plants',body))
     assert 'example.org/plants' in chat('/search light energy')
     assert 'example.org/plants' not in chat('/search light energy',temporary=True)
+    out = chat('/read When did the library open? | The town has a park. The library opened in 1998. It has a green roof.',
+               temporary=True)
+    assert 'library opened in 1998' in out and 'green roof' not in out, out
+    assert 'support' in chat('/read Where is the key? | A paper clip fell into a bowl.')
+    assert 'Use /read' in chat('/read No delimiter')
+    assert 'support' in chat('/read what? | ')
+    with sqlite3.connect(t/'state/reader.db') as db:
+        db.execute('CREATE VIRTUAL TABLE passages USING fts5(title,body,paragraph UNINDEXED)')
+        db.execute('INSERT INTO passages VALUES(?,?,?)',
+                   ('Library', 'The town has a park. The library opened in 1998. It has a green roof.', 17))
+    out = chat('/wiki When did the library open?')
+    assert 'library opened in 1998' in out and 'paragraph 17' in out, out
+    assert '1998' not in chat('/wiki When did the library open?',temporary=True)
     with sqlite3.connect(t/'state/study.db') as db:
         db.execute('CREATE TABLE verse(ref TEXT,ar TEXT,en TEXT)')
         db.execute("INSERT INTO verse VALUES('1:1','placeholder','example')")

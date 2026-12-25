@@ -1,0 +1,22 @@
+{
+  "dataset": "Stanford SQuAD 2.0",
+  "seed": 2761,
+  "width": 16,
+  "features": 28,
+  "training_questions": 123246,
+  "training_sentences": 618711,
+  "calibration_questions": 7073,
+  "threshold": 0.23,
+  "dev": {
+    "questions": 11873,
+    "answerable": 5928,
+    "overlap_top1": 4871,
+    "model_top1": 5062,
+    "returned": 5699,
+    "supported": 3173,
+    "unanswerable_rejected": 3532,
+    "combined_accuracy": 0.56473
+  },
+  "bytes": 1928,
+  "sha256": "b68f51f08eb7f60a6e56a798c1d2ef6b376333c5918b37f4e1ca7c1323152f96"
+}

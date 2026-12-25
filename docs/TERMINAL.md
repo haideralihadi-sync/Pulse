@@ -12,6 +12,8 @@ Build with `make terminal`. Run `./build/pulse-terminal` or install with `make i
 | `pulse --device` | Report CPU and memory information exposed by the OS. |
 | `pulse --bench` | Time the in-memory rule test. |
 | `pulse --version` | Print the native version. |
+| `pulse '/read QUESTION \| PASSAGE'` | Select evidence from supplied text. Works in temporary mode. |
+| `pulse '/wiki QUESTION'` | Search the optional [offline reading index](READER.md) built with `make terminal-reader`. |
 
 Normal mode creates `~/.pulse-v2/memory.db` in a private directory. The database contains facts, learned word associations, pending chat questions, tasks, feature summaries and labels. It does not retain a full transcript. The database is unencrypted. Avoid entering secrets. The sensitive-input filter recognizes only some phrases. Custom `PULSE_HOME` paths must be real, owner-only directories. Back up the directory while Pulse is closed. You can remove the installed binary and its checksum receipt without deleting your data.
 
