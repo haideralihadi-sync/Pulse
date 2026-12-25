@@ -41,7 +41,8 @@ async function core() {
   const evidence=lesson(title,'Plants convert light energy into chemical energy in this process.',
     'Algae grow in water.','Leaves have green pigments.');
   const partial=lesson('chemical reaction','A chemical process changes substances and releases energy.');
-  for (const rows of [[partial,evidence],[evidence,partial]]) {
+  const broad=lesson('energy','Light and chemical energy come in many forms.');
+  for (const rows of [[partial,evidence],[evidence,partial],[partial,broad,evidence]]) {
     m.rebuild(rows);
     assert.equal(m.predict(question)?.entry.term,title);
     assert.equal(m.predict('chemical reaction')?.entry.term,'chemical reaction');

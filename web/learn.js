@@ -41,7 +41,7 @@ function pulseTopicModel() {
       // Check original spellings too. A hash collision alone is never evidence.
       if(!hits.length) continue;
       const exact=query.toLowerCase()===entry.term;
-      const named=label.length>0&&label.every(t=>terms.includes(t));
+      const named=label.length>0&&label.every(t=>terms.includes(t))&&label.length*2>=terms.length;
       if(!named && (hits.length<2 || hits.length<terms.length*.55)) continue;
       if(!exact && hits.length<terms.length*.4) continue;
       let value=0;
@@ -57,7 +57,7 @@ function pulseTopicModel() {
         const tokens=new Set(words(s.text));
         return hits.filter(t=>tokens.has(t)).length/terms.length;
       }));
-      const score=value/terms.length+2*coverage+(exact?10:named?2:0)+.25*(entry.rating||0);
+      const score=value/terms.length+3*coverage+(exact?10:named?2:0)+.25*(entry.rating||0);
       scores.push({entry,hits,score,exact,named});
     }
     scores.sort((a,b)=>b.score-a.score);

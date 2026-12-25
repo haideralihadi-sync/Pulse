@@ -12,9 +12,9 @@ Pulse is an offline-first learning assistant for your browser, terminal and smal
 
 ## Try Pulse 1.5
 
-[Download offline chat](https://github.com/haideralihadi-sync/Pulse/releases/download/v1.5.0/Pulse-Chat.html) and open it in a browser. Choose **Inspect** and paste `2, 4, 8, 16`. Try a small photo or a two-second sound, give the sample a label and compare another example. Ask `/device` for a local capability report.
+Build offline chat with `make mini` and open `dist/Pulse-Chat.html` in a browser. Choose **Inspect** and paste `2, 4, 8, 16`. Try a small photo or a two-second sound, give the sample a label and compare another example. Ask `/device` for a local capability report.
 
-The [inspection guide](docs/INSPECT.md) covers all seven formats, microphone controls, the C API and sensor example. The [research notes](docs/DESIGN.md) explain the attention model and its measured limits. The [portable release](https://github.com/haideralihadi-sync/Pulse/releases/tag/v1.5.0) includes the self-hosting files. No account or hosted service is required for local use.
+The [inspection guide](docs/INSPECT.md) covers all seven formats, microphone controls, the C API and sensor example. The [research notes](docs/DESIGN.md) explain the attention model and its measured limits. The repository includes the self-hosting files. No account or hosted service is required for local use.
 
 ## Run Pulse
 
