@@ -42,7 +42,7 @@ jobs:
         run: |
           python tools/bundle.py
           sha256sum dist/Pulse-Chat.html dist/worker.mjs dist/Pulse-*.zip > dist/SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pulse-portable
           path: |
