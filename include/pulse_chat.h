@@ -57,6 +57,9 @@ void mc_wipe(mc_memory *m, mc_session *s);
 int mc_remove(mc_memory *m, mc_session *s, int index);
 int mc_update(mc_memory *m, mc_session *s, int index, const char *value);
 int mc_chat(mc_memory *m, mc_session *s, const char *input, mc_reply *out);
+/* Answer against a snapshot. Keep follow-up context, never learn a clause
+   or queue an unanswered question in the caller's persistent memory. */
+int mc_ask(const mc_memory *m, mc_session *s, const char *input, mc_reply *out);
 const char *mc_suggest(const mc_memory *m, const char *input);
 int mc_export(const mc_memory *m, uint8_t *buf, unsigned n);
 int mc_import(mc_memory *m, mc_session *s, const uint8_t *buf, unsigned n);

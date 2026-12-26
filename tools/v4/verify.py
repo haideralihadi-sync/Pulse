@@ -26,7 +26,8 @@ def validate_bpe(buf):
     seen = set()
     for a, b in struct.iter_unpack("<HH", buf[520:]):
         require(
-            min(a, b) >= 5 and max(a, b) < len(widths) and (a, b) not in seen, "Invalid BPE dependency"
+            min(a, b) >= 5 and max(a, b) < len(widths) and (a, b) not in seen,
+            "Invalid BPE dependency",
         )
         widths.append(widths[a] + widths[b])
         require(widths[-1] <= 40, "Overlong merge")
@@ -35,10 +36,12 @@ def validate_bpe(buf):
 
 def validate_weights(buf):
     require(
-        sys.byteorder == "little" and struct.calcsize("f") == 4, "Requires a little-endian float32 host"
+        sys.byteorder == "little" and struct.calcsize("f") == 4,
+        "Requires a little-endian float32 host",
     )
     require(
-        buf[:28] == struct.pack("<4s6I", b"PVT4", V, D, L, H, M, T), "Invalid transformer dimensions"
+        buf[:4] in (b"PVT4", b"PVR4") and buf[4:28] == struct.pack("<6I", V, D, L, H, M, T),
+        "Invalid transformer dimensions",
     )
     offset = 28
 
@@ -46,7 +49,8 @@ def validate_weights(buf):
         nonlocal offset
         vec = struct.unpack_from("<%df" % rows, buf, offset)
         require(
-            all(math.isfinite(v) and abs(v) < 100 and (not cols or v > 0) for v in vec), "Invalid scale"
+            all(math.isfinite(v) and abs(v) < 100 and (not cols or v > 0) for v in vec),
+            "Invalid scale",
         )
         offset += rows * (4 + cols)
 
@@ -59,6 +63,8 @@ def validate_weights(buf):
         block(2 * M, D)
         block(D, M)
     block(D)
+    if buf[:4] == b"PVR4":
+        block((L - 1) * D)
     require(offset == len(buf), "Unexpected checkpoint length")
 
 
@@ -69,17 +75,21 @@ def verify(path):
     sha = hashlib.sha256(weights).hexdigest()
     require(sha == report["exports"]["Pulse4.bin"]["sha256"], "Pulse 4 weights failed checksum")
     require(
-        hashlib.sha256(bpe).hexdigest() == report["inputs"]["hashes"]["merges.bin"], "Wrong tokenizer"
+        hashlib.sha256(bpe).hexdigest() == report["inputs"]["hashes"]["merges.bin"],
+        "Wrong tokenizer",
     )
     require(
-        report["parameters"] == 43659776 and report["dimensions"] == [V, D, L, H, M, T],
+        report["parameters"] == 43659776 + ((L - 1) * D if weights[:4] == b"PVR4" else 0)
+        and report["dimensions"] == [V, D, L, H, M, T],
         "Wrong architecture",
     )
     require(
         report["tokens"] == sum(report["sources"].values()) == report["batch"] * T * report["step"],
         "Bad token count",
     )
-    require(report["deployed"]["answer_loss"] < report["history"][0]["answer_loss"], "Untrained export")
+    require(
+        report["deployed"]["answer_loss"] < report["history"][0]["answer_loss"], "Untrained export"
+    )
     validate_bpe(bpe)
     validate_weights(weights)
     return sha

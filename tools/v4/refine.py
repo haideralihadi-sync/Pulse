@@ -38,9 +38,7 @@ def prepare(batch, masked=True):
 
 def loss(model, x, y, reduction):
     # Omit the output matrix multiplication on context-only positions.
-    z = model.table(x)
-    for layer in model.blocks:
-        z = layer(z, model.c[: x.shape[1]], model.s[: x.shape[1]])
+    z = model.features(x)
     selected = y >= 0
     logits = F.linear(model.final(z[selected]), model.table.weight)
     return F.cross_entropy(logits, y[selected], reduction=reduction)

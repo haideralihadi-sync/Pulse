@@ -146,14 +146,15 @@ void generate_reply(pulse *p) {
         const char *options[]={draft[0],draft[1],draft[2]};
         result=choose(x,options,3);
         reason="Saved project with GRU-ranked planning prompts.";
-    } else if (!p->compact) {
+    } else if (!p->compact && (p->raw||p->literal)) {
+        /* Only /generate and /complete may sample unrestricted text. */
         v4_generate(p);
         return;
     } else if (!p->literal&&!p->raw) {
         const char *questions[]={
-            "I don't have enough evidence for that. Can you give me a passage to check?",
-            "What source should I use to answer that? Try /read QUESTION | PASSAGE.",
-            "I can't verify this from my notes. Could you give me a specific example?"};
+            "I don't know that yet. Could you tell me a little more?",
+            "I'm not sure. Can you give me a bit more context?",
+            "I can't tell from what I know. Do you have a passage I can check?"};
         result=choose(x,questions,3);
         reason="No supported answer. The GRU selected a clarification. Use /generate for experimental text.";
     } else {

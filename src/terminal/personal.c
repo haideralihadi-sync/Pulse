@@ -16,6 +16,13 @@ typedef struct {
     head branches[LIMIT];
 } personal;
 static personal local;
+/* Compare the active learner to the frozen decoder on later user tokens.
+   Keep the trial separate so an existing personal_v4 blob remains readable. */
+typedef struct {
+    unsigned turns,tokens,bypassed,pauses,resumes;
+    double gain,last;
+} guard;
+static guard control;
 static float scores[TARGETS][V];
 
 static unsigned extent(void) {
@@ -49,12 +56,15 @@ static void trial(void) {
 
 static void reset(void) {
     memset(&local,0,sizeof local);
+    memset(&control,0,sizeof control);
     local.count=1;
     initialize(0);
     trial();
 }
 
 void v4_init(pulse *p) {
+    run(p->db,"CREATE TABLE IF NOT EXISTS guard_v4(model TEXT PRIMARY KEY,turns INTEGER,tokens INTEGER,"
+              "bypassed INTEGER,pauses INTEGER,resumes INTEGER,gain REAL,last REAL)");
     run(p->db,"CREATE TABLE IF NOT EXISTS personal_v4(model TEXT PRIMARY KEY,params BLOB,checksum INTEGER)");
 }
 
@@ -71,12 +81,28 @@ void v4_load(pulse *p) {
             reset();p->compact=1;
             fputs("Damaged Pulse 4 profile. Using compact mode. Use /forget-patterns to reset.\n",stderr);
         }
-    } else reset();
+    } else {
+        reset();finish(q);return;
+    }
+    finish(q);
+    if (p->compact) return;
+    memset(&control,0,sizeof control);
+    q=query(p->db,"SELECT turns,tokens,bypassed,pauses,resumes,gain,last FROM guard_v4 WHERE model=?",
+            PULSE_V4_KEY,NULL,NULL);
+    if (step(q)==SQLITE_ROW) {
+        control.turns=(unsigned)sqlite3_column_int(q,0);
+        control.tokens=(unsigned)sqlite3_column_int(q,1);
+        control.bypassed=sqlite3_column_int(q,2)==1;
+        control.pauses=(unsigned)sqlite3_column_int(q,3);
+        control.resumes=(unsigned)sqlite3_column_int(q,4);
+        control.gain=sqlite3_column_double(q,5);
+        control.last=sqlite3_column_double(q,6);
+    }
     finish(q);
 }
 
 void v4_forget(pulse *p) {
-    run(p->db,"DELETE FROM personal_v4");
+    run(p->db,"DELETE FROM personal_v4;DELETE FROM guard_v4");
     p->history_tokens=0;
     reset();
 }
@@ -106,7 +132,7 @@ static void project(const head *w,const float *h,float *features,float *residual
 }
 
 void v4_personalize(const float *state,float *logits) {
-    if (!local.steps) return;
+    if (!local.steps||control.bypassed) return;
     float h[D],features[RANK],residual[V]={0};
     normalized(state,h);
     for (unsigned i=0;i<local.count;i++) project(&local.branches[i],h,features,residual);
@@ -144,12 +170,17 @@ static void update(head *w,const float *h,const float *features,const float *gra
 
 static float observe(const float *state,const float *z,int target,int correction) {
     float h[D],features[LIMIT][RANK],residual[V]={0},grad[V],other[V],less=0;
+    float base=evaluate(z,residual,target,other);
     normalized(state,h);
     for (unsigned i=0;i<local.count;i++) {
         if (i&&i+1==local.count) less=evaluate(z,residual,target,other);
         project(&local.branches[i],h,features[i],residual);
     }
     float loss=evaluate(z,residual,target,grad);
+    if (!correction) {
+        control.gain+=base-loss;
+        control.tokens++;
+    }
     if (local.count>1) local.remove_gain+=loss-less;
     float rate=correction?.084f:.034f;
     if (local.count<LIMIT) {
@@ -216,6 +247,28 @@ void v4_train(pulse *p,const char *prompt,const char *answer) {
             trial();
         }
     }
+    /* Switch only after a complete prospective trial. A bypassed head still
+       learns in the background and can earn its way back on later evidence. */
+    if (!answer) {
+        control.turns++;
+        if (control.turns>=4&&control.tokens>=64) {
+            control.last=control.gain/control.tokens;
+            if (!control.bypassed&&control.last<-.03) {
+                control.bypassed=1;control.pauses++;
+            } else if (control.bypassed&&control.last>.03) {
+                control.bypassed=0;control.resumes++;
+            }
+            control.turns=control.tokens=0;
+            control.gain=0;
+        }
+        sqlite3_stmt *g=query(p->db,"INSERT OR REPLACE INTO guard_v4 VALUES(?,?,?,?,?,?,?,?)",
+                              PULSE_V4_KEY,NULL,NULL);
+        sqlite3_bind_int64(g,2,control.turns);sqlite3_bind_int64(g,3,control.tokens);
+        sqlite3_bind_int64(g,4,control.bypassed);sqlite3_bind_int64(g,5,control.pauses);
+        sqlite3_bind_int64(g,6,control.resumes);sqlite3_bind_double(g,7,control.gain);
+        sqlite3_bind_double(g,8,control.last);
+        finish(g);
+    }
     sqlite3_stmt *q=query(p->db,"INSERT OR REPLACE INTO personal_v4 VALUES(?,?,?)",PULSE_V4_KEY,NULL,NULL);
     if (sqlite3_bind_blob(q,2,&local,(int)extent(),SQLITE_TRANSIENT)!=SQLITE_OK) {
         fputs("Cannot store Pulse 4 adaptation.\n",stderr);exit(1);
@@ -225,9 +278,13 @@ void v4_train(pulse *p,const char *prompt,const char *answer) {
 }
 
 void v4_summary(void) {
-    printf("Pulse 4 · 43,659,776 shared parameters · 512 token context · 12,288 tokens · offline\n");
+    const char *architecture=!memcmp(pulse_weights,"PVR4",4)?
+        "43,665,408 shared parameters · value residuals":"43,659,776 shared parameters";
+    printf("Pulse 4 · %s · 512 token context · 12,288 tokens · offline\n",architecture);
     printf("Learning · %u turns · %u token updates · last %.5f bits/token · state %08x\n",
            local.turns,local.steps,local.last,checksum());
+    printf("Personal predictions · %s · %u pauses · %u resumes · last gain %.5f nats/token · %u trial tokens\n",
+           control.bypassed?"paused":"active",control.pauses,control.resumes,control.last,control.tokens);
     printf("Personal output · %u active branches · rank %u · %u added · %u pruned · %u rejected · %u bytes\n",
            local.count,local.count*RANK,local.added,local.pruned,local.rejected,extent());
     printf("Trial · %u tokens · wider gain %.5f · narrower gain %.5f nats/token\n",local.seen,

@@ -1,0 +1,285 @@
+{
+  "binary_sha256": "ea259b86d27cd98fc9e7d0d8356e7090e56233c56232f585705b84f94e913bf7",
+  "cases_sha256": "4b254d5384cdb5b0d0038e7eec2e5dcbb667f90b5a285dcf17791dcc95390722",
+  "exact": 0,
+  "total": 24,
+  "per_task": {
+    "three_digit": 0,
+    "longer_chain": 0,
+    "paraphrase": 0
+  },
+  "checks": [
+    {
+      "kind": "three_digit",
+      "prompt": "What is 125 + 87?",
+      "accepted": "212",
+      "outputs": [
+        "125"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "three_digit",
+      "prompt": "Calculate 125 - 87?",
+      "accepted": "38",
+      "outputs": [
+        "125"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "three_digit",
+      "prompt": "What is 342 + 215?",
+      "accepted": "557",
+      "outputs": [
+        "122"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "three_digit",
+      "prompt": "Calculate 342 - 215?",
+      "accepted": "127",
+      "outputs": [
+        "-342"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "three_digit",
+      "prompt": "What is 485 + 137?",
+      "accepted": "622",
+      "outputs": [
+        "168"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "three_digit",
+      "prompt": "Calculate 485 - 137?",
+      "accepted": "348",
+      "outputs": [
+        "685"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "three_digit",
+      "prompt": "What is 987 + 689?",
+      "accepted": "1676",
+      "outputs": [
+        "1987"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "three_digit",
+      "prompt": "Calculate 987 - 689?",
+      "accepted": "298",
+      "outputs": [
+        "-5"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "longer_chain",
+      "prompt": "Luz is taller than Tao. Luz is shorter than Io. Eden is taller than Io. Who is tallest?",
+      "accepted": [
+        "Eden",
+        "Eden is the tallest"
+      ],
+      "outputs": [
+        "Emma is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "paraphrase",
+      "prompt": "Eden bought a plum. Io bought a pear. Which fruit did Io buy?",
+      "accepted": [
+        "pear",
+        "a pear",
+        "Io bought a pear"
+      ],
+      "outputs": [
+        "Io bought a compress with a pear."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "longer_chain",
+      "prompt": "Leila is taller than Vera. Leila is shorter than Remy. Fern is taller than Remy. Who is tallest?",
+      "accepted": [
+        "Fern",
+        "Fern is the tallest"
+      ],
+      "outputs": [
+        "Nice is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "paraphrase",
+      "prompt": "Fern bought a melon. Remy bought a banana. Which fruit did Fern buy?",
+      "accepted": [
+        "melon",
+        "a melon",
+        "Fern bought a melon"
+      ],
+      "outputs": [
+        "fern has a taste of the classic \"far\" flavor."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "longer_chain",
+      "prompt": "Guy is taller than Anya. Guy is shorter than Tia. Blake is taller than Tia. Who is tallest?",
+      "accepted": [
+        "Blake",
+        "Blake is the tallest"
+      ],
+      "outputs": [
+        "Lila is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "paraphrase",
+      "prompt": "Blake bought a cherry. Tia bought a fig. Which fruit did Tia buy?",
+      "accepted": [
+        "fig",
+        "a fig",
+        "Tia bought a fig"
+      ],
+      "outputs": [
+        "Blake bought a total of 20 flowers. In total, Tia bought a banana at $500. The total cost for the pop-up is 30 - $5 = $700, so the total cost is 2 * $7 = $400 from a single mix. Therefore, Tian bought a mix of both fruit and herbivores, which are the ones that Tia buy. …"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "longer_chain",
+      "prompt": "Lei is taller than Fran. Lei is shorter than Ash. Ivo is taller than Ash. Who is tallest?",
+      "accepted": [
+        "Ivo",
+        "Ivo is the tallest"
+      ],
+      "outputs": [
+        "Eric is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "paraphrase",
+      "prompt": "Ivo bought a mango. Ash bought a lime. Which fruit did Ivo buy?",
+      "accepted": [
+        "mango",
+        "a mango",
+        "Ivo bought a mango"
+      ],
+      "outputs": [
+        "The mango."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "longer_chain",
+      "prompt": "Jack is taller than Eve. Jack is shorter than Kit. Li is taller than Kit. Who is tallest?",
+      "accepted": [
+        "Li",
+        "Li is the tallest"
+      ],
+      "outputs": [
+        "Jia is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "paraphrase",
+      "prompt": "Li bought a plum. Kit bought a pear. Which fruit did Kit buy?",
+      "accepted": [
+        "pear",
+        "a pear",
+        "Kit bought a pear"
+      ],
+      "outputs": [
+        "The pear was bought a pear. Kit bought a spay, which was bought by a pears."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "longer_chain",
+      "prompt": "Joe is taller than Ken. Joe is shorter than Kurt. Ivy is taller than Kurt. Who is tallest?",
+      "accepted": [
+        "Ivy",
+        "Ivy is the tallest"
+      ],
+      "outputs": [
+        "Jiay is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "paraphrase",
+      "prompt": "Ivy bought a melon. Kurt bought a banana. Which fruit did Ivy buy?",
+      "accepted": [
+        "melon",
+        "a melon",
+        "Ivy bought a melon"
+      ],
+      "outputs": [
+        "(supported to the delightful taste) Ah, we're going to make a big impact."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "longer_chain",
+      "prompt": "Pat is taller than Ali. Pat is shorter than Gil. Sal is taller than Gil. Who is tallest?",
+      "accepted": [
+        "Sal",
+        "Sal is the tallest"
+      ],
+      "outputs": [
+        "Pia is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "paraphrase",
+      "prompt": "Sal bought a cherry. Gil bought a fig. Which fruit did Gil buy?",
+      "accepted": [
+        "fig",
+        "a fig",
+        "Gil bought a fig"
+      ],
+      "outputs": [
+        "gil bought a berries"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "longer_chain",
+      "prompt": "Ian is taller than Rae. Ian is shorter than Becky. May is taller than Becky. Who is tallest?",
+      "accepted": [
+        "May",
+        "May is the tallest"
+      ],
+      "outputs": [
+        "The text does not say."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "paraphrase",
+      "prompt": "May bought a mango. Becky bought a lime. Which fruit did May buy?",
+      "accepted": [
+        "mango",
+        "a mango",
+        "May bought a mango"
+      ],
+      "outputs": [
+        "The mango."
+      ],
+      "passed": false
+    }
+  ]
+}

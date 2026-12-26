@@ -14,10 +14,12 @@ def restore(path, report):
     path = Path(path)
     data = path.read_bytes()
     meta = json.loads(Path(report).read_text())
-    key = "Pulse4.fp16" if data[:4] == b"PVH4" else "Pulse4.bin"
+    key = "Pulse4.fp16" if data[:4] in (b"PVH4", b"PVS4") else "Pulse4.bin"
     if hashlib.sha256(data).hexdigest() != meta["exports"][key]["sha256"]:
         raise ValueError("Wrong checkpoint or training record")
-    if data[:4] not in (b"PVH4", b"PVT4") or struct.unpack_from("<6I", data, 4) != (V, D, L, H, M, T):
+    if data[:4] not in (b"PVH4", b"PVT4", b"PVR4", b"PVS4") or struct.unpack_from(
+        "<6I", data, 4
+    ) != (V, D, L, H, M, T):
         raise ValueError("Unsupported format")
     offset = 28
 
@@ -28,6 +30,8 @@ def restore(path, report):
         return torch.from_numpy(arr.astype(np.float32, copy=True))
 
     network = Pulse()
+    if data[:4] in (b"PVR4", b"PVS4"):
+        network.enable_residuals()
     with torch.no_grad():
         for w in network.ordered():
             if key == "Pulse4.fp16":

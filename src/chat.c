@@ -861,19 +861,21 @@ static void answer_gap(mc_memory *m,mc_session *s,mc_reply *r,const char *v) {
     if (!save_item(m,s,r,s->question,v,kind)) limit(r);
     else { say(r,"Learned “"); say(r,s->question); say(r,"” — "); sentence(r,v); }
 }
-static void respond(mc_memory *m,mc_session *s,mc_reply *r,char *t,int asked) {
+static int immediate(const mc_memory *m,mc_session *s,mc_reply *r,const char *t) {
     if (eq(t,"why") || eq(t,"explain why") || eq(t,"how do you know") ||
-        eq(t,"how did you know") || eq(t,"why is that")) { explain(m,s,r); return; }
-    if (calculate(s,r,t)) return;
+        eq(t,"how did you know") || eq(t,"why is that")) { explain(m,s,r); return 1; }
+    if (calculate(s,r,t)) return 1;
     s->math=0;
-    if (smalltalk(m,r,t)) {
-        s->pending=0;
-        if (has(r->text,"What should I call you?")) {
-            set(s->question,"my name",MC_KEY);
-            s->pending=2;
-        }
-        return;
+    if (!smalltalk(m,r,t)) return 0;
+    s->pending=0;
+    if (has(r->text,"What should I call you?")) {
+        set(s->question,"my name",MC_KEY);
+        s->pending=2;
     }
+    return 1;
+}
+static void respond(mc_memory *m,mc_session *s,mc_reply *r,char *t,int asked) {
+    if (immediate(m,s,r,t)) return;
     if (s->pending==2) {
         s->pending=0;
         if (!asked && !is_question(t) && !has(t," ") && !eq(t,"skip") && !eq(t,"no")) {
@@ -961,7 +963,7 @@ static void respond(mc_memory *m,mc_session *s,mc_reply *r,char *t,int asked) {
     }
 }
 
-int mc_chat(mc_memory *m,mc_session *s,const char *input,mc_reply *r) {
+static int chat(mc_memory *m,mc_session *s,const char *input,mc_reply *r,int ask_only) {
     zero(r,sizeof *r);
     if (!input) return 0;
     char text[MC_INPUT];
@@ -983,6 +985,12 @@ int mc_chat(mc_memory *m,mc_session *s,const char *input,mc_reply *r) {
     if (mc_sensitive(t) || starts(t,"don't remember ") || starts(t,"do not remember ")) {
         r->type=MC_PRIVATE;
         say(r,"I skipped learning from this message. Keep sensitive information out of chat.");
+        return 1;
+    }
+    if (ask_only) {
+        if (!immediate(m,s,r,t)) question(m,s,r,t,1);
+        /* A gap in the snapshot cannot be answered by a later bare word. */
+        if (r->type==MC_UNKNOWN) s->pending=0;
         return 1;
     }
     if (starts(t,"forget ")) {
@@ -1013,6 +1021,15 @@ int mc_chat(mc_memory *m,mc_session *s,const char *input,mc_reply *r) {
     r->changes=(uint8_t)(r->changes+changes);
     if (r->type!=MC_LIMIT && r->type!=MC_PRIVATE) observe(m,input);
     return 1;
+}
+
+int mc_chat(mc_memory *m,mc_session *s,const char *input,mc_reply *r) {
+    return chat(m,s,input,r,0);
+}
+
+int mc_ask(const mc_memory *m,mc_session *s,const char *input,mc_reply *r) {
+    mc_memory view=*m;
+    return chat(&view,s,input,r,1);
 }
 
 /* A snapshot has no pointers, session text, or unbounded arrays. Validate

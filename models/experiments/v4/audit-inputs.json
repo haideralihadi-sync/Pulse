@@ -1,0 +1,10 @@
+{
+  "sha256": "93f105f2c59983443d0c18077093cec7e53e570604e7b5c1de11d31233b05f8f",
+  "unique_first_prompts": 80,
+  "matches": 0,
+  "counts": {
+    "targets": 5081425,
+    "users": 180016,
+    "examples": 174104
+  }
+}

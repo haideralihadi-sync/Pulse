@@ -1,5 +1,7 @@
 # Pulse 4.0.0
 
+> This page documents the original release. For the current development weights, native routing, benchmarks and reproduction steps, see the [V4 continuation](V4-CONTINUATION.md).
+
 Pulse 4 is a small autoregressive language model and a local learning experiment. It starts with random weights and a vocabulary learned for this project. It uses no other model at inference. The training mix includes public human-written and machine-generated examples, including responses from other systems.
 
 ## Use the model
@@ -63,7 +65,7 @@ The [training model](../tools/v4/model.py) and the [native decoder](../src/termi
 
 ## Measurements
 
-The final Mac build scored **6 of 12** on the [direct-generation checks](../models/Pulse4-eval.json), unchanged from the recovered L4 checkpoint. Each test used the same sampler and a new temporary profile. Three copy prompts, one passage question, one ordering question and one unknown-answer prompt passed. Both arithmetic prompts and both general-knowledge prompts failed. The four open-ended samples include repetition, irrelevant responses and invented explanations. Some exercises resemble the training templates. The results do not establish conversational or reasoning ability on an independent benchmark.
+The final Mac build scored **6 of 12** on the [direct-generation checks](../models/experiments/v4/base.json), unchanged from the recovered L4 checkpoint. Each test used the same sampler and a new temporary profile. Three copy prompts, one passage question, one ordering question and one unknown-answer prompt passed. Both arithmetic prompts and both general-knowledge prompts failed. The four open-ended samples include repetition, irrelevant responses and invented explanations. Some exercises resemble the training templates. The results do not establish conversational or reasoning ability on an independent benchmark.
 
 | Checkpoint | Overall validation loss | Reply validation loss |
 | --- | ---: | ---: |
@@ -75,7 +77,7 @@ Loss is measured in nats per target token. On 128 separate test windows per stre
 
 The CPU completed 400 steps over 173,568 token positions, including 88,132 supervised reply targets. It updated 9,342,464 parameters. In an independent temporary profile, repeating one sentence 12 times reduced its score from 7.90 to 4.18 bits per token and increased active output branches from one to three. The score on an unrelated plant question worsened slightly, from 4.54 to 4.62. Personalization can interfere with other predictions.
 
-See the [training record](../models/Pulse4.json). Token counts include repeat presentations, prompt tokens and packed windows. They are not counts of distinct words, articles or facts. The trainer uses a wall-clock budget, so a different accelerator or a different order of source downloads can change both the mix and the result.
+See the [training record](../models/experiments/v4/release.json). Token counts include repeat presentations, prompt tokens and packed windows. They are not counts of distinct words, articles or facts. The trainer uses a wall-clock budget, so a different accelerator or a different order of source downloads can change both the mix and the result.
 
 The initial A100 experiment lost its runtime before the final export could be recovered. The L4 run started again from random initialization. The monitor recorded 84,246,528 training positions before losing contact. Colab subsequently reported no active runtime. The last complete, verified L4 backup represents **5,088 steps and 62,521,344 token positions**. Only this checkpoint and its local descendants count toward the release. The earlier A100 experiment, later L4 updates and cloud reply-tuning stage are excluded.
 

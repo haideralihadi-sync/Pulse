@@ -37,13 +37,16 @@ class Block(nn.Module):
         self.gate = nn.Linear(D, 2 * M, bias=False)
         self.down = nn.Linear(M, D, bias=False)
 
-    def forward(self, x, c, s):
+    def forward(self, x, c, s, first=None, bridge=None, capture=False):
         B, t, _ = x.size()
         q, k, v = self.qkv(self.a(x)).view(B, t, 3, H, K).transpose(1, 3).unbind(2)
+        if bridge is not None:
+            v = v + first * bridge.view(1, H, 1, K).to(v.dtype)
         z = F.scaled_dot_product_attention(rotate(q, c, s), rotate(k, c, s), v, is_causal=True)
         x = x + self.out(z.transpose(1, 2).reshape(B, t, D))
         g, u = self.gate(self.b(x)).chunk(2, -1)
-        return x + self.down(F.silu(g) * u)
+        x = x + self.down(F.silu(g) * u)
+        return (x, v) if capture else x
 
 
 class Pulse(nn.Module):
@@ -63,13 +66,29 @@ class Pulse(nn.Module):
                     / (math.sqrt(2 * L) if name.endswith(("out.weight", "down.weight")) else 1),
                 )
 
-    def forward(self, ids, last=False):
+    def enable_residuals(self):
+        # Zero initialization preserves the original model at the start of tuning.
+        if not hasattr(self, "bridges"):
+            self.bridges = nn.ParameterList(
+                nn.Parameter(self.table.weight.new_zeros(D)) for _ in range(L - 1)
+            )
+
+    def features(self, ids):
         x = self.table(ids)
         t = ids.shape[1]
         dtype = torch.get_autocast_dtype("cuda") if torch.is_autocast_enabled() else x.dtype
         c, s = self.c[:t].to(dtype), self.s[:t].to(dtype)
-        for layer in self.blocks:
-            x = layer(x, c, s)
+        if hasattr(self, "bridges"):
+            x, first = self.blocks[0](x, c, s, capture=True)
+            for i in range(1, L):
+                x = self.blocks[i](x, c, s, first, self.bridges[i - 1])
+        else:
+            for layer in self.blocks:
+                x = layer(x, c, s)
+        return x
+
+    def forward(self, ids, last=False):
+        x = self.features(ids)
         return F.linear(self.final(x[:, -1] if last else x), self.table.weight)
 
     def ordered(self):
@@ -84,12 +103,16 @@ class Pulse(nn.Module):
                 layer.down.weight,
             )
         yield self.final.scale
+        yield from getattr(self, "bridges", ())
 
     @torch.no_grad()
     def export(self, file, quantize):
         # Export the full model first. The int8 pass updates weights for parity tests.
         with open(file, "wb") as f:
-            f.write(struct.pack("<4s6I", b"PVT4" if quantize else b"PVH4", V, D, L, H, M, T))
+            magic = b"PVT4" if quantize else b"PVH4"
+            if hasattr(self, "bridges"):
+                magic = b"PVR4" if quantize else b"PVS4"
+            f.write(struct.pack("<4s6I", magic, V, D, L, H, M, T))
             for w in self.ordered():
                 if not w.isfinite().all():
                     raise ValueError("Nonfinite weights")

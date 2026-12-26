@@ -1,6 +1,6 @@
 {
-  "model_sha256": "841d42197210c21c7a3f0cb7bdff7a4ce87fff9c9e0824af3651046fd369920a",
-  "exact": 6,
+  "model_sha256": "dcb051ff259a3f86b81be683c229dc6631a6faa3c72d30b6b833cbb69091bbdf",
+  "exact": 9,
   "total": 12,
   "checks": [
     {
@@ -27,8 +27,8 @@
       "accepted": [
         "Jules amber plate"
       ],
-      "output": "Jules amber plate",
-      "passed": true
+      "output": "Jules violet plate",
+      "passed": false
     },
     {
       "kind": "reading",
@@ -38,8 +38,8 @@
         "A red key",
         "red key"
       ],
-      "output": "Tomas have a blue box.",
-      "passed": false
+      "output": "Tomas has a red key.",
+      "passed": true
     },
     {
       "kind": "reading",
@@ -72,8 +72,8 @@
         "Lin",
         "Lin is tallest"
       ],
-      "output": "Emma is the tallest.",
-      "passed": false
+      "output": "Lin is the tallest.",
+      "passed": true
     },
     {
       "kind": "ordering",
@@ -94,8 +94,8 @@
         "The answer is 44",
         "19 + 25 = 44"
       ],
-      "output": "19",
-      "passed": false
+      "output": "44",
+      "passed": true
     },
     {
       "kind": "arithmetic",
@@ -105,8 +105,8 @@
         "The answer is 15",
         "32 - 17 = 15"
       ],
-      "output": "-1",
-      "passed": false
+      "output": "15",
+      "passed": true
     },
     {
       "kind": "factual",
@@ -114,7 +114,7 @@
       "accepted": [
         "Tokyo"
       ],
-      "output": "The capital of Japan is Japan.",
+      "output": "The capital of Japan is the capital of the capital.",
       "passed": false
     },
     {
@@ -124,53 +124,53 @@
         "7",
         "seven"
       ],
-      "output": "Give only the number.",
+      "output": "To find the number, let's break down the problem step by step. We can start by finding the number of days in a week. The number is 2, 4, 6, 8, 11, and is divisible by 2.   Since there are 2 days in an hour, the number is divisible by the number 12 days. This can be done in each week.   Now, we need to …",
       "passed": false
     }
   ],
   "open_ended": [
     {
       "prompt": "Hello, what kind of assistant are you?",
-      "output": "I work offline and I work offline. \"Greetings\" are you?"
+      "output": "I can help with arithmetic, short passages and local notes. What would you like to try?"
     },
     {
       "prompt": "Why do we see lightning before hearing thunder?",
-      "output": "In lightning, lightning is when lightning before hearing thunder, while also preventing heat from becoming blind. It involves using lightning to create a lightning effect that can cause a lot of heat, which can cause drainage."
+      "output": "The lightning before hearing thunder is called lightning. It's like a simple way to see lightning while learning more about lightning and hearing."
     },
     {
       "prompt": "Write a short note thanking a friend for helping me move.",
-      "output": "I'm happy to help you with that. I can help you read down the text carefully."
+      "output": "Hi a friend, I'm so glad you're ready for a long day! I really appreciate your help!"
     },
     {
       "prompt": "I have two hours to study. Help me make a plan.",
-      "output": "I work on a study by the University of California, focusing on two variables: the number of hours studied, the number of days studied, and the number to study. I also help you make a list of the data and then calculate the average, the average score.  Next, I do the following steps: 1. Calculate the average scores for each student: 3. Calculate the total score for each exam score: 2. Calculate scores for the exam score …"
+      "output": "I have two hours to study. Help me make a plan."
     }
   ],
   "adaptation": [
     {
       "text": "Zora is a copper kite.",
-      "before": 7.904223,
-      "after": 4.180368
+      "before": 8.727852,
+      "after": 4.97608
     },
     {
       "text": "Zora is a red kite.",
-      "before": 6.050939,
-      "after": 3.547303
+      "before": 7.306351,
+      "after": 4.822457
     },
     {
       "text": "Can you tell me about plants?",
-      "before": 4.535037,
-      "after": 4.615518
+      "before": 4.100501,
+      "after": 4.164177
     },
     {
       "text": "Where is the nearest bookstore?",
-      "before": 7.827387,
-      "after": 7.723932
+      "before": 7.436123,
+      "after": 7.299768
     },
     {
       "text": "The night sky is full of stars.",
-      "before": 5.351738,
-      "after": 5.252062
+      "before": 5.259153,
+      "after": 5.070712
     }
   ],
   "updates": 12,

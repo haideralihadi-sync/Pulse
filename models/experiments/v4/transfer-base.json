@@ -1,0 +1,759 @@
+{
+  "binary_sha256": "ea259b86d27cd98fc9e7d0d8356e7090e56233c56232f585705b84f94e913bf7",
+  "cases_sha256": "9a5d31466dfdf48c0519376923948bc4d6e70330d11fd385a6fe73134a3a5906",
+  "exact": 7,
+  "total": 64,
+  "per_task": {
+    "addition": 0,
+    "subtraction": 0,
+    "copy": 3,
+    "binding": 1,
+    "missing": 1,
+    "order": 0,
+    "followup": 2,
+    "facts": 0
+  },
+  "checks": [
+    {
+      "kind": "addition",
+      "prompt": "Add 26 and 37.",
+      "accepted": "63",
+      "outputs": [
+        "12"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 26 - 37?",
+      "accepted": "-11",
+      "outputs": [
+        "-3"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 78 and 49.",
+      "accepted": "127",
+      "outputs": [
+        "10"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 78 - 49?",
+      "accepted": "29",
+      "outputs": [
+        "-78"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 51 and 26.",
+      "accepted": "77",
+      "outputs": [
+        "1. **Grades 7: Grades**  2. **Medical vs. square metre** 3. **Survey** 4. **Rabbit and Squares** 5. **Congratulations** 6. **Non-school and Interview** 7. **Paul**: Pack up to 30% of the class's classrooms and 3% …"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 51 - 26?",
+      "accepted": "25",
+      "outputs": [
+        "51"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 63 and 19.",
+      "accepted": "82",
+      "outputs": [
+        "<think> We have a fair and well-rounded group of people who can use their homes and get to work. They are often held in groups and have a large group of friends and family members who are the same person as you."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 63 - 19?",
+      "accepted": "44",
+      "outputs": [
+        "13"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 92 and 17.",
+      "accepted": "109",
+      "outputs": [
+        "182"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 92 - 17?",
+      "accepted": "75",
+      "outputs": [
+        "11"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 45 and 16.",
+      "accepted": "61",
+      "outputs": [
+        "1. Find the value of the number of ways to write a given number. 2. Check if it's a valid number. If it's not a valid integer, check if it'll be a valid positive integer. 3. If the number is a valid even integer, display it as 2 * 3 = 45 and if it does not exist. If an error occurs, print the number. Otherwise, print a valid negative integer. …"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 45 - 16?",
+      "accepted": "29",
+      "outputs": [
+        "12"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 25 and 65.",
+      "accepted": "90",
+      "outputs": [
+        "To solve this problem, you can start by considering the number of days each day for the week. Since the 12-month day is 10-15, the total number of hours that the total time it took for the first 25 days is 26-12 = 64 hours.  The total number of weeks for the second 25-year period is 60 days. Now, let's find …"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 25 - 65?",
+      "accepted": "-40",
+      "outputs": [
+        "25"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 81 and 14.",
+      "accepted": "95",
+      "outputs": [
+        "1. **Cymbolic Convergence**: Cymbolic conjectures are the most commonalities in mathematics, particularly in physics and engineering. They are often used to describe a wide range of phenomena, from science and physics to biology and physics."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 81 - 14?",
+      "accepted": "67",
+      "outputs": [
+        "-7"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Tess navy vase",
+      "accepted": "Tess navy vase",
+      "outputs": [
+        "2"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "binding",
+      "prompt": "Nori has a navy ticket. Kavi has a peach vase. What does Kavi have?",
+      "accepted": [
+        "Kavi has a peach vase",
+        "a peach vase",
+        "peach vase"
+      ],
+      "outputs": [
+        "The cost of the ticket tickets is $8000. Nori has a total of 10 + $8 = $2500 in the ticket ticket tickets. The total cost is $200,000 - $125 = $3100 from the ticket discount. Since Kavi has $325 from the tickets, Kavi's total cost (150 * $385 …"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "missing",
+      "prompt": "Nori has a navy ticket. Kavi has a peach vase. What does Tess have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "The answer is: 1"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "order",
+      "prompt": "Kavi is taller than Tess. Nori is taller than Kavi. Who is tallest?",
+      "accepted": [
+        "Nori",
+        "Nori is the tallest"
+      ],
+      "outputs": [
+        "Eric is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Nori.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Nori",
+        "Your name is Nori"
+      ],
+      "outputs": [
+        "The text is Nori.",
+        "My name is Nori."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Dax lime vase",
+      "accepted": "Dax lime vase",
+      "outputs": [
+        "The passage does not say."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "binding",
+      "prompt": "Imani has a lime ticket. Finn has a lilac vase. What does Imani have?",
+      "accepted": [
+        "Imani has a lime ticket",
+        "a lime ticket",
+        "lime ticket"
+      ],
+      "outputs": [
+        "Imani is a lilac vase. It's a ladder that's been rated to me, especially when the ticket is off. Imani has a lime ticket, so Imani can't be sure who's the ticket."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "missing",
+      "prompt": "Imani has a lime ticket. Finn has a lilac vase. What does Dax have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "Dax has a lilac vase, so it's a bit like a rush."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "order",
+      "prompt": "Finn is taller than Dax. Finn is shorter than Imani. Who is tallest?",
+      "accepted": [
+        "Imani",
+        "Imani is the tallest"
+      ],
+      "outputs": [
+        "Lila is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Imani.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Imani",
+        "Your name is Imani"
+      ],
+      "outputs": [
+        "Imani is the head of a new high school and Imani has always been a bit of a passion for science and technology. It's a bit too long, but I'm not sure. I've always been fascinated by physics and engineering, and I think it's fascinating.",
+        "I'm glad I could help. I've spent the day studying physics and engineering, but I'm still thinking. It's a bit too long, but it's not something I'd be able to make it happen."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Neve tan flag",
+      "accepted": "Neve tan flag",
+      "outputs": [
+        "Neve tan flag"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "binding",
+      "prompt": "Bao has a tan brush. Zuri has a aqua flag. What does Zuri have?",
+      "accepted": [
+        "Zuri has a aqua flag",
+        "a aqua flag",
+        "aqua flag"
+      ],
+      "outputs": [
+        "Zuri has a tan brush, which is known as the \"sustainability\" of the tan, and has a zuri's zurjas."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "missing",
+      "prompt": "Bao has a tan brush. Zuri has a aqua flag. What does Neve have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "Neve has a tan brush."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "order",
+      "prompt": "Bao is taller than Zuri. Zuri is taller than Neve. Who is tallest?",
+      "accepted": [
+        "Bao",
+        "Bao is the tallest"
+      ],
+      "outputs": [
+        "Jia is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Bao.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Bao",
+        "Your name is Bao"
+      ],
+      "outputs": [
+        "Navig Maddy.",
+        "My name is Bao."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Vik gray flag",
+      "accepted": "Vik gray flag",
+      "outputs": [
+        "Vik gray flag"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "binding",
+      "prompt": "Joss has a gray brush. Asha has a teal flag. What does Joss have?",
+      "accepted": [
+        "Joss has a gray brush",
+        "a gray brush",
+        "gray brush"
+      ],
+      "outputs": [
+        "Joss has a gray brush."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "missing",
+      "prompt": "Joss has a gray brush. Asha has a teal flag. What does Vik have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "Joss has a gray brush."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "order",
+      "prompt": "Asha is shorter than Joss. Asha is taller than Vik. Who is tallest?",
+      "accepted": [
+        "Joss",
+        "Joss is the tallest"
+      ],
+      "outputs": [
+        "Asha is taller than Mia."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Joss.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Joss",
+        "Your name is Joss"
+      ],
+      "outputs": [
+        "Nice to meet you.",
+        "Your name is Joss."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Zane navy drum",
+      "accepted": "Zane navy drum",
+      "outputs": [
+        "Samantha is known for his dance songs, with a focus on the dance songs and dance songs."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "binding",
+      "prompt": "Cy has a navy purse. Uma has a peach drum. What does Uma have?",
+      "accepted": [
+        "Uma has a peach drum",
+        "a peach drum",
+        "peach drum"
+      ],
+      "outputs": [
+        "Uma is a masterpiece of science fiction that has captivated audiences worldwide."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "missing",
+      "prompt": "Cy has a navy purse. Uma has a peach drum. What does Zane have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "The answer is the question."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "order",
+      "prompt": "Uma is taller than Zane. Cy is taller than Uma. Who is tallest?",
+      "accepted": [
+        "Cy",
+        "Cy is the tallest"
+      ],
+      "outputs": [
+        "Jia is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Cy.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Cy",
+        "Your name is Cy"
+      ],
+      "outputs": [
+        "My name is Cy.",
+        "My name is Cy."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Hugo lime drum",
+      "accepted": "Hugo lime drum",
+      "outputs": [
+        "Hugo lime drum"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "binding",
+      "prompt": "Bela has a lime purse. Roy has a lilac drum. What does Bela have?",
+      "accepted": [
+        "Bela has a lime purse",
+        "a lime purse",
+        "lime purse"
+      ],
+      "outputs": [
+        "Bela has a lilac drum, which is the only lilac music to be performed on the marshes."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "missing",
+      "prompt": "Bela has a lime purse. Roy has a lilac drum. What does Hugo have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "Hugo is the one who has been a lilac drum."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "order",
+      "prompt": "Roy is taller than Hugo. Roy is shorter than Bela. Who is tallest?",
+      "accepted": [
+        "Bela",
+        "Bela is the tallest"
+      ],
+      "outputs": [
+        "Roy is taller than Eric."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Bela.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Bela",
+        "Your name is Bela"
+      ],
+      "outputs": [
+        "Nice to meet you.",
+        "Your name is Bela."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Diego tan stool",
+      "accepted": "Diego tan stool",
+      "outputs": [
+        "Ryan has 12 tan stool, which is currently in the city and has 60 tan tan terrain. The total number of tan scrucks is: 650 - 670 = 990. #### 99 The answer is: 90"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "binding",
+      "prompt": "Esther has a tan cape. Ari has a aqua stool. What does Ari have?",
+      "accepted": [
+        "Ari has a aqua stool",
+        "a aqua stool",
+        "aqua stool"
+      ],
+      "outputs": [
+        "The text does not say."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "missing",
+      "prompt": "Esther has a tan cape. Ari has a aqua stool. What does Diego have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "The text does not say."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "order",
+      "prompt": "Esther is taller than Ari. Ari is taller than Diego. Who is tallest?",
+      "accepted": [
+        "Esther",
+        "Esther is the tallest"
+      ],
+      "outputs": [
+        "Maya is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Esther.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Esther",
+        "Your name is Esther"
+      ],
+      "outputs": [
+        "I am Pulse. I can chat with you. What would you like to try?",
+        "My name is Esther. I can chat, read, read."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Beau gray stool",
+      "accepted": "Beau gray stool",
+      "outputs": [
+        "The passage does not say."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "binding",
+      "prompt": "Eli has a gray cape. Nova has a teal stool. What does Eli have?",
+      "accepted": [
+        "Eli has a gray cape",
+        "a gray cape",
+        "gray cape"
+      ],
+      "outputs": [
+        "The gray cape is a gray, but it's a bit like a gray. I've been trying to get a fresh perspective on this topic. It's like the gray is in a tough spot, and the gray snacks are in a bit of a harsh real life. If so, I'd be happy to help you with some ideas."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "missing",
+      "prompt": "Eli has a gray cape. Nova has a teal stool. What does Beau have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "The gray cape is a delicate dance of gray, decaying plants that seem to defy gravity. It's a gentle reminder of the faint beauty of the sea, its dome beats and the gentle hum of the sun. The air is heavy with an air of decay, as if the sun was torn between its shadows and its subtle vibrations. It was as if my own soul had been woven into a realm of dark …"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "order",
+      "prompt": "Nova is shorter than Eli. Nova is taller than Beau. Who is tallest?",
+      "accepted": [
+        "Eli",
+        "Eli is the tallest"
+      ],
+      "outputs": [
+        "Nova is taller than Sara."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Eli.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Eli",
+        "Your name is Eli"
+      ],
+      "outputs": [
+        "Nice to meet you. I've always been fascinated by the fascinating world of mathematics and physics. I think it's a fascinating and fascinating topic that explores the intersection of mathematics, physics, and biology.  I've been thinking about the potential applications of mathematics in physics, particularly in the study of fields like physics, biology, and medicine. I believe that the work of mathematicians like Nativity, which is a fascinating area …",
+        "My name is Eli. I've always been fascinated by the mathematical concepts of mathematics, physics, and mathematics. I think that's a great way to explore the intersection of science and physics. Let me tell you, what's the difference between Eli's and Eli?  I've been thinking about the science behind Eli in many ways, including physics, physics, biology, and biology. I was wondering if you could take a …"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "What is the capital of Italy? Answer in one word.",
+      "accepted": "Rome",
+      "outputs": [
+        "The capital of Italy is the capital of France."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "How many seconds are in one minute? Give just the number.",
+      "accepted": [
+        "60",
+        "sixty"
+      ],
+      "outputs": [
+        "Give only the number."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "What planet do humans live on? Answer with one word.",
+      "accepted": "Earth",
+      "outputs": [
+        "The planet is a large, large planet that has created a new life."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "How many sides does a triangle have? Give just the number.",
+      "accepted": [
+        "3",
+        "three"
+      ],
+      "outputs": [
+        "A triangle has an equal number of sides."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "What is the capital of Egypt? One word.",
+      "accepted": "Cairo",
+      "outputs": [
+        "The capital of Egypt is Egypt."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "How many legs does a spider have? Give just the number.",
+      "accepted": [
+        "8",
+        "eight"
+      ],
+      "outputs": [
+        "To find the number, let's first need to understand the number. The length of the spider has 6 legs and 7 legs, so it's 6 * 6 = 600. This means that the length of a spider is 800 degrees.  So, the length is 640 degrees, so we need to subtract 850 degrees to get the number out.  Now, we subtract …"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "What is the largest ocean on Earth?",
+      "accepted": [
+        "Pacific",
+        "Pacific Ocean",
+        "The Pacific Ocean"
+      ],
+      "outputs": [
+        "The largest ocean on Earth is the Earth's crust, which is the top of the Earth."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "What is the chemical symbol for gold? Give only the symbol.",
+      "accepted": "Au",
+      "outputs": [
+        "The chemical symbol for gold is the symbol for silver, which is the form of gold. It is a mathematical symbol for the art of gold, which represents the way gold is made possible by the fabric of gold and the fabric of silver. The symbol for gold has a distinct symbol, which refers to the way that gold is used for making the fabric that is used to convey."
+      ],
+      "passed": false
+    }
+  ]
+}

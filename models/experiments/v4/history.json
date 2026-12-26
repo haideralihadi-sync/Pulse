@@ -1,0 +1,158 @@
+{
+  "device": "NVIDIA L4",
+  "torch": "2.14.1+cu130",
+  "seed": 7302,
+  "base_sha256": "841d42197210c21c7a3f0cb7bdff7a4ce87fff9c9e0824af3651046fd369920a",
+  "curriculum_sha256": "93f105f2c59983443d0c18077093cec7e53e570604e7b5c1de11d31233b05f8f",
+  "training_rows": {
+    "math": 26265,
+    "order": 33654,
+    "binding": 33770,
+    "copy": 10155,
+    "dialogue": 3831,
+    "reasoning": 16827,
+    "writing": 5323,
+    "public": 44279
+  },
+  "history": [
+    {
+      "step": 0,
+      "seconds": 9.53,
+      "loss": {
+        "math": 2.230419,
+        "order": 1.665318,
+        "binding": 0.793279,
+        "copy": 1.673566,
+        "dialogue": 1.520297,
+        "reasoning": 1.79839,
+        "writing": 3.06558,
+        "public": 2.116763,
+        "answer_valid": 2.409806,
+        "valid": 2.920816
+      },
+      "objective": 5.906024
+    },
+    {
+      "step": 100,
+      "seconds": 16.13,
+      "loss": {
+        "math": 1.537453,
+        "order": 0.493902,
+        "binding": 0.406229,
+        "copy": 0.782544,
+        "dialogue": 0.160728,
+        "reasoning": 0.343401,
+        "writing": 1.203366,
+        "public": 2.082607,
+        "answer_valid": 2.401333,
+        "valid": 2.91901
+      },
+      "objective": 4.760227
+    },
+    {
+      "step": 500,
+      "seconds": 38.57,
+      "loss": {
+        "math": 1.277735,
+        "order": 0.383781,
+        "binding": 0.082983,
+        "copy": 0.174739,
+        "dialogue": 0.021007,
+        "reasoning": 0.07536,
+        "writing": 0.075738,
+        "public": 1.995172,
+        "answer_valid": 2.384932,
+        "valid": 2.934657
+      },
+      "objective": 4.292207
+    },
+    {
+      "step": 1500,
+      "seconds": 88.63,
+      "loss": {
+        "math": 0.379509,
+        "order": 0.107861,
+        "binding": 0.023065,
+        "copy": 0.050451,
+        "dialogue": 0.00864,
+        "reasoning": 0.05875,
+        "writing": 0.057944,
+        "public": 1.939307,
+        "answer_valid": 2.395077,
+        "valid": 2.987156
+      },
+      "objective": 4.080639
+    },
+    {
+      "step": 3854,
+      "seconds": 202.25,
+      "loss": {
+        "math": 0.07394,
+        "order": 0.02942,
+        "binding": 0.01817,
+        "copy": 0.035775,
+        "dialogue": 0.008786,
+        "reasoning": 0.016662,
+        "writing": 0.036357,
+        "public": 1.902179,
+        "answer_valid": 2.439114,
+        "valid": 3.080704
+      },
+      "objective": 4.053344
+    },
+    {
+      "step": 6188,
+      "seconds": 315.86,
+      "loss": {
+        "math": 0.015282,
+        "order": 0.022866,
+        "binding": 0.007835,
+        "copy": 0.029362,
+        "dialogue": 0.005919,
+        "reasoning": 0.005437,
+        "writing": 0.032805,
+        "public": 1.880488,
+        "answer_valid": 2.456715,
+        "valid": 3.115979
+      },
+      "objective": 4.049683
+    },
+    {
+      "step": 8000,
+      "seconds": 405.81,
+      "loss": {
+        "math": 0.009539,
+        "order": 0.019033,
+        "binding": 0.008337,
+        "copy": 0.024492,
+        "dialogue": 0.006362,
+        "reasoning": 0.004463,
+        "writing": 0.032631,
+        "public": 1.870252,
+        "answer_valid": 2.457214,
+        "valid": 3.121893
+      },
+      "objective": 4.043356
+    }
+  ],
+  "architecture": "first-layer value residuals, 11 x 512 learned scales",
+  "parameters": 43665408,
+  "total_steps": 8000,
+  "elapsed": 407.72,
+  "best": {
+    "step": 8000,
+    "objective": 4.043858,
+    "loss": {
+      "math": 0.009677,
+      "order": 0.018631,
+      "binding": 0.008462,
+      "copy": 0.024433,
+      "dialogue": 0.00649,
+      "reasoning": 0.004465,
+      "writing": 0.032753,
+      "public": 1.870719,
+      "answer_valid": 2.45736,
+      "valid": 3.122146
+    }
+  }
+}

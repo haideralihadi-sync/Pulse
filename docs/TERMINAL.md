@@ -2,6 +2,8 @@
 
 Build with `make terminal`. Run `./build/pulse-terminal` or install with `make install`. This installs a native executable as `~/.local/bin/pulse` and a checksum receipt next to it. The installer refuses to replace a different executable. The standalone core needs no browser, daemon, GPU or inference service. See the [language model guide](PULSE-4.md) for native generation, local adaptation and training measurements. The native executable links the system SQLite library, plus Accelerate, ImageIO and CoreGraphics on macOS. A build needs Make, Python 3.9+, SQLite 3.38+ development headers and a C99 compiler. JavaScript and Python runtimes are unnecessary for chat.
 
+The [V4 continuation](V4-CONTINUATION.md) adds an offline comparison against the frozen model. Check `/lm` for paused or active personal predictions. Try `Add 375 and 168.` or `Zara is older than Ana. Mina is younger than Ana. Who is oldest?` followed by `/why`. Use `/generate` for unverified neural text.
+
 ## Starting and saving
 
 | Invocation | Behavior |
@@ -58,6 +60,26 @@ Ask `/why` immediately after a comparison to see numbered supporting statements,
 
 ## Chat and reasoning
 
+Try these lines in a fresh `pulse --temporary` session.
+
+```text
+Hi, how are you doing today?
+Tell me about yourself
+What are you doing right now
+/memory
+/facts
+My name is Ada.
+Can you tell me my name?
+```
+
+The first three turns leave both lists empty. The last question recalls Ada. Pulse recognizes common English greetings and questions, including some informal phrasing without a question mark. It checks the whole turn before saving a statement. Put teaching and questions on separate lines. Use `Remember: NOTE` to save a note explicitly. For an ambiguous statement, add a question mark or start with `/solve` to keep it out of both fact stores.
+
+Ordinary chat and `/solve` use built-in replies, calculations, supplied examples, local notes and supporting passages. Pulse can ask for clarification when evidence is missing. Check `/why` for the source of an answer. Free-form neural text requires `/generate` or `/complete` and may contain invented details.
+
+The word predictor and personal model still learn from eligible messages, including questions. Their counters under `/learning` can increase while `/memory` and `/facts` remain empty. Use `pulse --temporary` to discard all session updates when you exit.
+
+To try a chain of observations, enter the following.
+
 ```text
 Pip is a robin. A robin is a bird. A bird can fly.
 Can Pip fly?
@@ -68,7 +90,7 @@ Can it fly?
 
 The first answer follows three observations. The second uses a direct exception. If you then say “Pip can fly”, two direct observations conflict. Pulse will point out that conflict. Check `/facts` and remove the erroneous observation by ID with `/forget 4` if 4 is the one you meant. The next query recomputes the path. The ID numbers depend on your own history.
 
-Use short sentences in the forms “X is a Y”, “X is not a Y”, “X can Z” or “X cannot Z”. Ask “Is X a Y?”, “What can X do?” or “Can X Z?”. Subjects, categories and abilities are limited to 79 bytes each. The graph uses lowercase ASCII matching. Each command line holds at most 2,046 bytes and the original small chat parser accepts 383 bytes. Longer ordinary messages use the active generator. A period followed by whitespace separates graph statements. Use one kind of statement per turn.
+Use short sentences in the forms “X is a Y”, “X is not a Y”, “X can Z” or “X cannot Z”. Ask “Is X a Y?”, “What can X do?” or “Can X Z?”. Subjects, categories and abilities are limited to 79 bytes each. The graph uses lowercase ASCII matching. Each command line holds at most 2,046 bytes and the original small chat parser accepts 383 bytes. For longer prompts, use `/generate` to request model output. A period followed by whitespace separates graph statements. Use one kind of statement per turn.
 
 - `/focus` shows the current four-subject context. `/new` discards that context without deleting persistent observations.
 - `/why` shows the graph evidence for the last inference. `/facts` lists the most recent 50 direct graph observations.
@@ -125,7 +147,7 @@ Audio support covers the first two seconds of mono or stereo PCM WAV at 8–96 k
 
 ## Offline sources
 
-Use `/search photosynthesis` to read previously collected public evidence in `~/Library/Application Support/Pulse/library.sqlite3`. Set `PULSE_ARCHIVE` to another compatible archive if needed. Some ordinary unanswered questions also try that local index. This lookup uses English search terms. Excerpts are unverified. The earlier [Mac collector](BACKGROUND.md) is independent of terminal sessions and has its own network settings. The terminal makes no outbound research requests.
+Use `/search photosynthesis` to read previously collected public evidence in `~/Library/Application Support/Pulse/library.sqlite3`. Set `PULSE_ARCHIVE` to another compatible archive if needed. This lookup uses English search terms. Excerpts are unverified. Ordinary questions with a question mark can also consult the separate `/wiki` reading index. The earlier [Mac collector](BACKGROUND.md) is independent of terminal sessions and has its own network settings. The terminal makes no outbound research requests.
 
 Run `make data && make terminal-study` from the source tree to install the optional verified bilingual database. The first target needs internet for any missing inputs. Try `/quran 2:153` for a reference or `/quran patience` for up to six phrase matches. The source text and Pickthall translation have [separate terms](../NOTICE.md). The `/quran` command uses direct lookup. Free-form model replies are unverified and may misquote sources.
 

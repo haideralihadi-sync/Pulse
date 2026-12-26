@@ -17,7 +17,8 @@ typedef struct {
 typedef struct {
     float embed[V4_V][D];
     layer blocks[V4_L];
-    float norm[D];
+    float norm[D],bridge[V4_L-1][D];
+    int residuals;
     float cosines[T][K/2],sines[T][K/2];
     float key[V4_L][T][D],value[V4_L][T][D];
     float x[T][D],normed[T][D],qkv[T][3*D],hidden[T][2*M],swish[T][M],context[T][D];
@@ -50,6 +51,8 @@ static void load(void) {
         p=matrix(p,w->down[0],D,M);
     }
     memcpy(net->norm,p,4*D);
+    net->residuals=!memcmp(pulse_weights,"PVR4",4);
+    if (net->residuals) memcpy(net->bridge,p+4*D,sizeof net->bridge);
     for (int t=0;t<T;t++) for (int j=0;j<K/2;j++) {
         float angle=t*powf(10000.f,-2.f*j/K);
         net->cosines[t][j]=cosf(angle);
@@ -99,6 +102,11 @@ static void attend(int l,int i,int pos) {
     float *q=net->qkv[i],*k=net->key[l][pos];
     memcpy(k,q+D,D*sizeof(float));
     memcpy(net->value[l][pos],q+2*D,D*sizeof(float));
+    /* Reuse layer one's value at this same token, in both prefill and cached decoding. */
+    if (l && net->residuals) {
+        for (int j=0;j<D;j++)
+            net->value[l][pos][j]+=net->bridge[l-1][j]*net->value[0][pos][j];
+    }
     rotate(q,pos);rotate(k,pos);
     for (int offset=0;offset<D;offset+=K) {
         float scores[T],max=-INFINITY,total=0;

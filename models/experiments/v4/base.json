@@ -1,0 +1,178 @@
+{
+  "model_sha256": "841d42197210c21c7a3f0cb7bdff7a4ce87fff9c9e0824af3651046fd369920a",
+  "exact": 6,
+  "total": 12,
+  "checks": [
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Niko coral scarf",
+      "accepted": [
+        "Niko coral scarf"
+      ],
+      "output": "Niko coral scarf",
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Tara gold ring",
+      "accepted": [
+        "Tara gold ring"
+      ],
+      "output": "Tara gold ring",
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Jules amber plate",
+      "accepted": [
+        "Jules amber plate"
+      ],
+      "output": "Jules amber plate",
+      "passed": true
+    },
+    {
+      "kind": "reading",
+      "prompt": "Sofia has a green card. Tomas has a red key. What does Tomas have?",
+      "accepted": [
+        "Tomas has a red key",
+        "A red key",
+        "red key"
+      ],
+      "output": "Tomas have a blue box.",
+      "passed": false
+    },
+    {
+      "kind": "reading",
+      "prompt": "Mina has a blue watch. Ravi has a white box. What does Mina have?",
+      "accepted": [
+        "Mina has a blue watch",
+        "A blue watch",
+        "blue watch"
+      ],
+      "output": "Mina has a blue watch.",
+      "passed": true
+    },
+    {
+      "kind": "unknown",
+      "prompt": "Ana has a blue pen. Peter has a green shoe. What does Jean have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "output": "The text does not say.",
+      "passed": true
+    },
+    {
+      "kind": "ordering",
+      "prompt": "Lin is taller than Mel. Mel is taller than Sol. Who is tallest?",
+      "accepted": [
+        "Lin is the tallest",
+        "Lin",
+        "Lin is tallest"
+      ],
+      "output": "Emma is the tallest.",
+      "passed": false
+    },
+    {
+      "kind": "ordering",
+      "prompt": "Gus is taller than Sara. Sara is taller than Jia. Who is tallest?",
+      "accepted": [
+        "Gus is the tallest",
+        "Gus",
+        "Gus is tallest"
+      ],
+      "output": "Gus is the tallest.",
+      "passed": true
+    },
+    {
+      "kind": "arithmetic",
+      "prompt": "What is 19 + 25?",
+      "accepted": [
+        "44",
+        "The answer is 44",
+        "19 + 25 = 44"
+      ],
+      "output": "19",
+      "passed": false
+    },
+    {
+      "kind": "arithmetic",
+      "prompt": "Calculate 32 - 17?",
+      "accepted": [
+        "15",
+        "The answer is 15",
+        "32 - 17 = 15"
+      ],
+      "output": "-1",
+      "passed": false
+    },
+    {
+      "kind": "factual",
+      "prompt": "What is the capital of Japan? Answer in one word.",
+      "accepted": [
+        "Tokyo"
+      ],
+      "output": "The capital of Japan is Japan.",
+      "passed": false
+    },
+    {
+      "kind": "factual",
+      "prompt": "How many days are there in a week? Give just the number.",
+      "accepted": [
+        "7",
+        "seven"
+      ],
+      "output": "Give only the number.",
+      "passed": false
+    }
+  ],
+  "open_ended": [
+    {
+      "prompt": "Hello, what kind of assistant are you?",
+      "output": "I work offline and I work offline. \"Greetings\" are you?"
+    },
+    {
+      "prompt": "Why do we see lightning before hearing thunder?",
+      "output": "In lightning, lightning is when lightning before hearing thunder, while also preventing heat from becoming blind. It involves using lightning to create a lightning effect that can cause a lot of heat, which can cause drainage."
+    },
+    {
+      "prompt": "Write a short note thanking a friend for helping me move.",
+      "output": "I'm happy to help you with that. I can help you read down the text carefully."
+    },
+    {
+      "prompt": "I have two hours to study. Help me make a plan.",
+      "output": "I work on a study by the University of California, focusing on two variables: the number of hours studied, the number of days studied, and the number to study. I also help you make a list of the data and then calculate the average, the average score.  Next, I do the following steps: 1. Calculate the average scores for each student: 3. Calculate the total score for each exam score: 2. Calculate scores for the exam score …"
+    }
+  ],
+  "adaptation": [
+    {
+      "text": "Zora is a copper kite.",
+      "before": 7.904223,
+      "after": 4.180368
+    },
+    {
+      "text": "Zora is a red kite.",
+      "before": 6.050939,
+      "after": 3.547303
+    },
+    {
+      "text": "Can you tell me about plants?",
+      "before": 4.535037,
+      "after": 4.615518
+    },
+    {
+      "text": "Where is the nearest bookstore?",
+      "before": 7.827387,
+      "after": 7.723932
+    },
+    {
+      "text": "The night sky is full of stars.",
+      "before": 5.351738,
+      "after": 5.252062
+    }
+  ],
+  "updates": 12,
+  "head": "Personal output · 3 active branches · rank 24 · 2 added · 0 pruned · 0 rejected · 1638444 bytes"
+}

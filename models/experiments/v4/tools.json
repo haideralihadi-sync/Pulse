@@ -1,0 +1,119 @@
+{
+  "binary_sha256": "c6ea6004dfa38b3c61da61f1731cf2c14b95aa799e46e6014549b58784dc74e4",
+  "passed": 16,
+  "total": 16,
+  "checks": [
+    {
+      "kind": "three_digit",
+      "question": "What is 125 + 87?",
+      "answer": "212",
+      "evidence": "Checked with the native calculator.",
+      "passed": true
+    },
+    {
+      "kind": "three_digit",
+      "question": "Calculate 125 - 87?",
+      "answer": "38",
+      "evidence": "Checked with the native calculator.",
+      "passed": true
+    },
+    {
+      "kind": "three_digit",
+      "question": "What is 342 + 215?",
+      "answer": "557",
+      "evidence": "Checked with the native calculator.",
+      "passed": true
+    },
+    {
+      "kind": "three_digit",
+      "question": "Calculate 342 - 215?",
+      "answer": "127",
+      "evidence": "Checked with the native calculator.",
+      "passed": true
+    },
+    {
+      "kind": "three_digit",
+      "question": "What is 485 + 137?",
+      "answer": "622",
+      "evidence": "Checked with the native calculator.",
+      "passed": true
+    },
+    {
+      "kind": "three_digit",
+      "question": "Calculate 485 - 137?",
+      "answer": "348",
+      "evidence": "Checked with the native calculator.",
+      "passed": true
+    },
+    {
+      "kind": "three_digit",
+      "question": "What is 987 + 689?",
+      "answer": "1676",
+      "evidence": "Checked with the native calculator.",
+      "passed": true
+    },
+    {
+      "kind": "three_digit",
+      "question": "Calculate 987 - 689?",
+      "answer": "298",
+      "evidence": "Checked with the native calculator.",
+      "passed": true
+    },
+    {
+      "kind": "longer_chain",
+      "question": "Luz is taller than Tao. Luz is shorter than Io. Eden is taller than Io. Who is tallest?",
+      "answer": "Eden is the tallest among 4 named items. Use /why for the proof.",
+      "evidence": "#3  Eden is taller than Io.\n#2  Io is taller than Luz.\n#1  Luz is taller than Tao.",
+      "passed": true
+    },
+    {
+      "kind": "longer_chain",
+      "question": "Leila is taller than Vera. Leila is shorter than Remy. Fern is taller than Remy. Who is tallest?",
+      "answer": "Fern is the tallest among 4 named items. Use /why for the proof.",
+      "evidence": "#3  Fern is taller than Remy.\n#2  Remy is taller than Leila.\n#1  Leila is taller than Vera.",
+      "passed": true
+    },
+    {
+      "kind": "longer_chain",
+      "question": "Guy is taller than Anya. Guy is shorter than Tia. Blake is taller than Tia. Who is tallest?",
+      "answer": "Blake is the tallest among 4 named items. Use /why for the proof.",
+      "evidence": "#3  Blake is taller than Tia.\n#2  Tia is taller than Guy.\n#1  Guy is taller than Anya.",
+      "passed": true
+    },
+    {
+      "kind": "longer_chain",
+      "question": "Lei is taller than Fran. Lei is shorter than Ash. Ivo is taller than Ash. Who is tallest?",
+      "answer": "Ivo is the tallest among 4 named items. Use /why for the proof.",
+      "evidence": "#3  Ivo is taller than Ash.\n#2  Ash is taller than Lei.\n#1  Lei is taller than Fran.",
+      "passed": true
+    },
+    {
+      "kind": "longer_chain",
+      "question": "Jack is taller than Eve. Jack is shorter than Kit. Li is taller than Kit. Who is tallest?",
+      "answer": "Li is the tallest among 4 named items. Use /why for the proof.",
+      "evidence": "#3  Li is taller than Kit.\n#2  Kit is taller than Jack.\n#1  Jack is taller than Eve.",
+      "passed": true
+    },
+    {
+      "kind": "longer_chain",
+      "question": "Joe is taller than Ken. Joe is shorter than Kurt. Ivy is taller than Kurt. Who is tallest?",
+      "answer": "Ivy is the tallest among 4 named items. Use /why for the proof.",
+      "evidence": "#3  Ivy is taller than Kurt.\n#2  Kurt is taller than Joe.\n#1  Joe is taller than Ken.",
+      "passed": true
+    },
+    {
+      "kind": "longer_chain",
+      "question": "Pat is taller than Ali. Pat is shorter than Gil. Sal is taller than Gil. Who is tallest?",
+      "answer": "Sal is the tallest among 4 named items. Use /why for the proof.",
+      "evidence": "#3  Sal is taller than Gil.\n#2  Gil is taller than Pat.\n#1  Pat is taller than Ali.",
+      "passed": true
+    },
+    {
+      "kind": "longer_chain",
+      "question": "Ian is taller than Rae. Ian is shorter than Becky. May is taller than Becky. Who is tallest?",
+      "answer": "May is the tallest among 4 named items. Use /why for the proof.",
+      "evidence": "#3  May is taller than Becky.\n#2  Becky is taller than Ian.\n#1  Ian is taller than Rae.",
+      "passed": true
+    }
+  ]
+}

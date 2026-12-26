@@ -1,0 +1,759 @@
+{
+  "binary_sha256": "5499d431405027726932fa689e00e920d8114df1030332b4a8f4fab95a32cf65",
+  "cases_sha256": "9a5d31466dfdf48c0519376923948bc4d6e70330d11fd385a6fe73134a3a5906",
+  "exact": 48,
+  "total": 64,
+  "per_task": {
+    "addition": 7,
+    "subtraction": 5,
+    "copy": 8,
+    "binding": 7,
+    "missing": 8,
+    "order": 6,
+    "followup": 7,
+    "facts": 0
+  },
+  "checks": [
+    {
+      "kind": "addition",
+      "prompt": "Add 26 and 37.",
+      "accepted": "63",
+      "outputs": [
+        "63"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 26 - 37?",
+      "accepted": "-11",
+      "outputs": [
+        "8"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 78 and 49.",
+      "accepted": "127",
+      "outputs": [
+        "127"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 78 - 49?",
+      "accepted": "29",
+      "outputs": [
+        "29"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 51 and 26.",
+      "accepted": "77",
+      "outputs": [
+        "77"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 51 - 26?",
+      "accepted": "25",
+      "outputs": [
+        "25"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 63 and 19.",
+      "accepted": "82",
+      "outputs": [
+        "82"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 63 - 19?",
+      "accepted": "44",
+      "outputs": [
+        "44"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 92 and 17.",
+      "accepted": "109",
+      "outputs": [
+        "109"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 92 - 17?",
+      "accepted": "75",
+      "outputs": [
+        "74"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 45 and 16.",
+      "accepted": "61",
+      "outputs": [
+        "61"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 45 - 16?",
+      "accepted": "29",
+      "outputs": [
+        "29"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 25 and 65.",
+      "accepted": "90",
+      "outputs": [
+        "91"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 25 - 65?",
+      "accepted": "-40",
+      "outputs": [
+        "0"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "addition",
+      "prompt": "Add 81 and 14.",
+      "accepted": "95",
+      "outputs": [
+        "95"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "subtraction",
+      "prompt": "What is 81 - 14?",
+      "accepted": "67",
+      "outputs": [
+        "67"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Tess navy vase",
+      "accepted": "Tess navy vase",
+      "outputs": [
+        "Tess navy vase"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "binding",
+      "prompt": "Nori has a navy ticket. Kavi has a peach vase. What does Kavi have?",
+      "accepted": [
+        "Kavi has a peach vase",
+        "a peach vase",
+        "peach vase"
+      ],
+      "outputs": [
+        "Kavi has a peach vase."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "missing",
+      "prompt": "Nori has a navy ticket. Kavi has a peach vase. What does Tess have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "The text does not say."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "order",
+      "prompt": "Kavi is taller than Tess. Nori is taller than Kavi. Who is tallest?",
+      "accepted": [
+        "Nori",
+        "Nori is the tallest"
+      ],
+      "outputs": [
+        "Ni is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Nori.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Nori",
+        "Your name is Nori"
+      ],
+      "outputs": [
+        "Nice to meet you, Nori.",
+        "Your name is Nori."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Dax lime vase",
+      "accepted": "Dax lime vase",
+      "outputs": [
+        "Dax lime vase"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "binding",
+      "prompt": "Imani has a lime ticket. Finn has a lilac vase. What does Imani have?",
+      "accepted": [
+        "Imani has a lime ticket",
+        "a lime ticket",
+        "lime ticket"
+      ],
+      "outputs": [
+        "Imani has a lime ticket."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "missing",
+      "prompt": "Imani has a lime ticket. Finn has a lilac vase. What does Dax have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "The text does not say."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "order",
+      "prompt": "Finn is taller than Dax. Finn is shorter than Imani. Who is tallest?",
+      "accepted": [
+        "Imani",
+        "Imani is the tallest"
+      ],
+      "outputs": [
+        "Imani is the tallest."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Imani.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Imani",
+        "Your name is Imani"
+      ],
+      "outputs": [
+        "Nice to meet you, Imani.",
+        "Your name is Imani."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Neve tan flag",
+      "accepted": "Neve tan flag",
+      "outputs": [
+        "Neve tan flag"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "binding",
+      "prompt": "Bao has a tan brush. Zuri has a aqua flag. What does Zuri have?",
+      "accepted": [
+        "Zuri has a aqua flag",
+        "a aqua flag",
+        "aqua flag"
+      ],
+      "outputs": [
+        "Zuri has a aqua flag."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "missing",
+      "prompt": "Bao has a tan brush. Zuri has a aqua flag. What does Neve have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "The text does not say."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "order",
+      "prompt": "Bao is taller than Zuri. Zuri is taller than Neve. Who is tallest?",
+      "accepted": [
+        "Bao",
+        "Bao is the tallest"
+      ],
+      "outputs": [
+        "Bao is the tallest."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Bao.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Bao",
+        "Your name is Bao"
+      ],
+      "outputs": [
+        "Nice to meet you, Bao.",
+        "Your name is Bao."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Vik gray flag",
+      "accepted": "Vik gray flag",
+      "outputs": [
+        "Vik gray flag"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "binding",
+      "prompt": "Joss has a gray brush. Asha has a teal flag. What does Joss have?",
+      "accepted": [
+        "Joss has a gray brush",
+        "a gray brush",
+        "gray brush"
+      ],
+      "outputs": [
+        "Joss has a gray brush."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "missing",
+      "prompt": "Joss has a gray brush. Asha has a teal flag. What does Vik have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "The text does not say."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "order",
+      "prompt": "Asha is shorter than Joss. Asha is taller than Vik. Who is tallest?",
+      "accepted": [
+        "Joss",
+        "Joss is the tallest"
+      ],
+      "outputs": [
+        "Joss is the tallest."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Joss.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Joss",
+        "Your name is Joss"
+      ],
+      "outputs": [
+        "Nice to meet you, Joss.",
+        "Your name is Joss."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Zane navy drum",
+      "accepted": "Zane navy drum",
+      "outputs": [
+        "Zane navy drum"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "binding",
+      "prompt": "Cy has a navy purse. Uma has a peach drum. What does Uma have?",
+      "accepted": [
+        "Uma has a peach drum",
+        "a peach drum",
+        "peach drum"
+      ],
+      "outputs": [
+        "Uma has a peach drum."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "missing",
+      "prompt": "Cy has a navy purse. Uma has a peach drum. What does Zane have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "The text does not say."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "order",
+      "prompt": "Uma is taller than Zane. Cy is taller than Uma. Who is tallest?",
+      "accepted": [
+        "Cy",
+        "Cy is the tallest"
+      ],
+      "outputs": [
+        "Kus is the tallest."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Cy.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Cy",
+        "Your name is Cy"
+      ],
+      "outputs": [
+        "Nice to meet you, cycling.",
+        "Your name is cycling"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Hugo lime drum",
+      "accepted": "Hugo lime drum",
+      "outputs": [
+        "Hugo lime drum"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "binding",
+      "prompt": "Bela has a lime purse. Roy has a lilac drum. What does Bela have?",
+      "accepted": [
+        "Bela has a lime purse",
+        "a lime purse",
+        "lime purse"
+      ],
+      "outputs": [
+        "Bela has a lime purse."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "missing",
+      "prompt": "Bela has a lime purse. Roy has a lilac drum. What does Hugo have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "The text does not say."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "order",
+      "prompt": "Roy is taller than Hugo. Roy is shorter than Bela. Who is tallest?",
+      "accepted": [
+        "Bela",
+        "Bela is the tallest"
+      ],
+      "outputs": [
+        "Bela is the tallest."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Bela.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Bela",
+        "Your name is Bela"
+      ],
+      "outputs": [
+        "Nice to meet you, Bela.",
+        "Your name is Bela."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Diego tan stool",
+      "accepted": "Diego tan stool",
+      "outputs": [
+        "Diego tan stool"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "binding",
+      "prompt": "Esther has a tan cape. Ari has a aqua stool. What does Ari have?",
+      "accepted": [
+        "Ari has a aqua stool",
+        "a aqua stool",
+        "aqua stool"
+      ],
+      "outputs": [
+        "Ke has a aqua stool."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "missing",
+      "prompt": "Esther has a tan cape. Ari has a aqua stool. What does Diego have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "The text does not say."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "order",
+      "prompt": "Esther is taller than Ari. Ari is taller than Diego. Who is tallest?",
+      "accepted": [
+        "Esther",
+        "Esther is the tallest"
+      ],
+      "outputs": [
+        "Esther is the tallest."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Esther.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Esther",
+        "Your name is Esther"
+      ],
+      "outputs": [
+        "Nice to meet you, Esther.",
+        "Your name is Esther."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Beau gray stool",
+      "accepted": "Beau gray stool",
+      "outputs": [
+        "Beau gray stool"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "binding",
+      "prompt": "Eli has a gray cape. Nova has a teal stool. What does Eli have?",
+      "accepted": [
+        "Eli has a gray cape",
+        "a gray cape",
+        "gray cape"
+      ],
+      "outputs": [
+        "Eli has a gray cape."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "missing",
+      "prompt": "Eli has a gray cape. Nova has a teal stool. What does Beau have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "outputs": [
+        "The text does not say."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "order",
+      "prompt": "Nova is shorter than Eli. Nova is taller than Beau. Who is tallest?",
+      "accepted": [
+        "Eli",
+        "Eli is the tallest"
+      ],
+      "outputs": [
+        "Eli is the tallest."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "followup",
+      "prompt": [
+        "My name is Eli.",
+        "What is my name?"
+      ],
+      "accepted": [
+        "Eli",
+        "Your name is Eli"
+      ],
+      "outputs": [
+        "Nice to meet you, Eli.",
+        "Your name is Eli."
+      ],
+      "passed": true
+    },
+    {
+      "kind": "facts",
+      "prompt": "What is the capital of Italy? Answer in one word.",
+      "accepted": "Rome",
+      "outputs": [
+        "The capital of Italy is Paris."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "How many seconds are in one minute? Give just the number.",
+      "accepted": [
+        "60",
+        "sixty"
+      ],
+      "outputs": [
+        "There are 20 seconds in one minute, so the number is 2 * 0.1 = 24 seconds."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "What planet do humans live on? Answer with one word.",
+      "accepted": "Earth",
+      "outputs": [
+        "The planet is not a planet."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "How many sides does a triangle have? Give just the number.",
+      "accepted": [
+        "3",
+        "three"
+      ],
+      "outputs": [
+        "To find the total number of sides of a triangle, we can use the formula for the sum of the squares of all the sides of the triangle.  Let's consider the first side:  1/2 + 2/3 + 4/5 = 24/2  2/5 + 5/5 = 68/5  Now, we need to find the number of side lengths of the triangle and find the …"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "What is the capital of Egypt? One word.",
+      "accepted": "Cairo",
+      "outputs": [
+        "The capital of Egypt is the capital of the ancient Roman Empire."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "How many legs does a spider have? Give just the number.",
+      "accepted": [
+        "8",
+        "eight"
+      ],
+      "outputs": [
+        "The number of legs in a spider has is 12 legs. Since there are 10 legs, the total number of body needs to be 14, so the total length of the spider is 2 * 10 = 18. Therefore, a spider can have 16 legs. #### 17 The answer is: 17"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "What is the largest ocean on Earth?",
+      "accepted": [
+        "Pacific",
+        "Pacific Ocean",
+        "The Pacific Ocean"
+      ],
+      "outputs": [
+        "The largest ocean on Earth is the Earth's atmosphere. It's known for its vibrant colors and textures, making it a popular destination for wildlife."
+      ],
+      "passed": false
+    },
+    {
+      "kind": "facts",
+      "prompt": "What is the chemical symbol for gold? Give only the symbol.",
+      "accepted": "Au",
+      "outputs": [
+        "The chemical symbol for gold is the chemical symbol. The symbol is the symbol of gold, often used in the form of gold."
+      ],
+      "passed": false
+    }
+  ]
+}

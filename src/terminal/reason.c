@@ -175,9 +175,10 @@ static char *resolve(pulse *p,char *s) {
     if (!strcmp(s,"it") || !strcmp(s,"they")) return p->focus[0];
     return s;
 }
-static int one(pulse *p,char *s) {
+static int one(pulse *p,char *s,int teach) {
     char *at;
-    if (!strncmp(s,"can you ",8) || !strncmp(s,"can i ",6)) return 0;
+    if (!strncmp(s,"can you ",8) || !strncmp(s,"can i ",6) ||
+        !strncmp(s,"what can you ",13) || !strncmp(s,"what can i ",11)) return 0;
     if (!strncmp(s,"can ",4)) {
         char *who=article(trim(s+4));
         /* Longest known subject wins when a name contains spaces. */
@@ -211,7 +212,19 @@ static int one(pulse *p,char *s) {
     const char *patterns[]={" cannot "," can not "," can't "," can "," is not a "," is not an "," is a "," is an "};
     for (unsigned i=0;i<8;i++) if ((at=strstr(s,patterns[i]))!=NULL) {
         *at=0;
-        return record(p,resolve(p,s),i<4?"can":"is",trim(at+strlen(patterns[i])),(i==3||i>=6)?1:-1);
+        char *subject=resolve(p,s),*object=trim(at+strlen(patterns[i]));
+        const char *rel=i<4?"can":"is";
+        if (!teach) {
+            /* "Pip can fly?" is a lookup. Only resolve a subject that
+               already exists, never assert a premise from a question. */
+            sqlite3_stmt *q=query(p->db,"SELECT 1 FROM fact WHERE subject=? LIMIT 1",subject,NULL,NULL);
+            int found=step(q)==SQLITE_ROW;
+            finish(q);
+            if (!found) return 0;
+            infer(p,subject,rel,object);
+            return 1;
+        }
+        return record(p,subject,rel,object,(i==3||i>=6)?1:-1);
     }
     return 0;
 }
@@ -225,9 +238,9 @@ int explain_relation(pulse *p,const char *s) {
     if (!strncmp(t,"explain ",8)) t=trim(t+8);
     if (!strncmp(t,"why ",4)) t=trim(t+4);
     else if (!p->review) return 0;
-    if (!strncmp(t,"can ",4)) return one(p,t);
+    if (!strncmp(t,"can ",4)) return one(p,t,0);
     if (!strncmp(t,"is ",3)) {
-        if (strstr(t+3," a ")||strstr(t+3," an ")) return one(p,t);
+        if (strstr(t+3," a ")||strstr(t+3," an ")) return one(p,t,0);
         return 0;
     }
     const char *links[]={" can "," is a "," is an "};
@@ -243,8 +256,8 @@ int explain_relation(pulse *p,const char *s) {
     return 0;
 }
 
-int reason(pulse *p,char *s) {
-    if (p->pending_subject[0] && (!strcasecmp(s,"yes") || !strcasecmp(s,"no"))) {
+int reason(pulse *p,char *s,int teach) {
+    if (teach && p->pending_subject[0] && (!strcasecmp(s,"yes") || !strcasecmp(s,"no"))) {
         int ok=record(p,p->pending_subject,"can",p->pending_action,!strcasecmp(s,"yes")?1:-1);
         p->pending_subject[0]=0;
         return ok;
@@ -266,9 +279,14 @@ int reason(pulse *p,char *s) {
     if (!strcmp(s,"/review") || !strcmp(s,"/auto-review")) {review(p,s[1]=='a');return 1;}
     if (!strcmp(s,"/facts")) {
         sqlite3_stmt *q=query(p->db,"SELECT id,subject,rel,object,polarity,seen,reviews FROM fact ORDER BY id DESC LIMIT 50",NULL,NULL,NULL);
-        while (step(q)==SQLITE_ROW) printf("#%lld  %s %s %s · %d seen · %d reviews\n",sqlite3_column_int64(q,0),
-           sqlite3_column_text(q,1),verb((const char*)sqlite3_column_text(q,2),sqlite3_column_int(q,4)<0),
-           sqlite3_column_text(q,3),sqlite3_column_int(q,5),sqlite3_column_int(q,6));
+        int count=0;
+        while (step(q)==SQLITE_ROW) {
+            printf("#%lld  %s %s %s · %d seen · %d reviews\n",sqlite3_column_int64(q,0),
+               sqlite3_column_text(q,1),verb((const char*)sqlite3_column_text(q,2),sqlite3_column_int(q,4)<0),
+               sqlite3_column_text(q,3),sqlite3_column_int(q,5),sqlite3_column_int(q,6));
+            count++;
+        }
+        if (!count) puts("No saved observations.");
         finish(q);return 1;
     }
     if (!strncmp(s,"/forget ",8)) {
@@ -292,7 +310,8 @@ int reason(pulse *p,char *s) {
     while (cursor && *cursor) {
         char *end=strpbrk(cursor,".?!"),*next=NULL;
         if (end) {if (end[1] && !isspace((unsigned char)end[1])) return handled;*end=0;next=trim(end+1);}
-        if (!one(p,trim(cursor))) return handled;
+        if (!teach&&next&&*next) return 0;
+        if (!one(p,trim(cursor),teach)) return handled;
         handled=1;cursor=next;
     }
     return handled;

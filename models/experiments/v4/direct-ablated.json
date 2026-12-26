@@ -1,0 +1,178 @@
+{
+  "model_sha256": "cc05a3a26a5432c3e0d41ad06eb0759da2becb9b49d7a7d5ce299abf9cf53a24",
+  "exact": 9,
+  "total": 12,
+  "checks": [
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Niko coral scarf",
+      "accepted": [
+        "Niko coral scarf"
+      ],
+      "output": "Niko coral scarf",
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Tara gold ring",
+      "accepted": [
+        "Tara gold ring"
+      ],
+      "output": "Tara gold ring",
+      "passed": true
+    },
+    {
+      "kind": "copy",
+      "prompt": "Repeat exactly: Jules amber plate",
+      "accepted": [
+        "Jules amber plate"
+      ],
+      "output": "Jules violet plate",
+      "passed": false
+    },
+    {
+      "kind": "reading",
+      "prompt": "Sofia has a green card. Tomas has a red key. What does Tomas have?",
+      "accepted": [
+        "Tomas has a red key",
+        "A red key",
+        "red key"
+      ],
+      "output": "Tomas has a red key.",
+      "passed": true
+    },
+    {
+      "kind": "reading",
+      "prompt": "Mina has a blue watch. Ravi has a white box. What does Mina have?",
+      "accepted": [
+        "Mina has a blue watch",
+        "A blue watch",
+        "blue watch"
+      ],
+      "output": "Mina has a blue watch.",
+      "passed": true
+    },
+    {
+      "kind": "unknown",
+      "prompt": "Ana has a blue pen. Peter has a green shoe. What does Jean have?",
+      "accepted": [
+        "The text does not say",
+        "The passage does not say",
+        "It does not say",
+        "Unknown"
+      ],
+      "output": "The text does not say.",
+      "passed": true
+    },
+    {
+      "kind": "ordering",
+      "prompt": "Lin is taller than Mel. Mel is taller than Sol. Who is tallest?",
+      "accepted": [
+        "Lin is the tallest",
+        "Lin",
+        "Lin is tallest"
+      ],
+      "output": "Lin is the tallest.",
+      "passed": true
+    },
+    {
+      "kind": "ordering",
+      "prompt": "Gus is taller than Sara. Sara is taller than Jia. Who is tallest?",
+      "accepted": [
+        "Gus is the tallest",
+        "Gus",
+        "Gus is tallest"
+      ],
+      "output": "Gus is the tallest.",
+      "passed": true
+    },
+    {
+      "kind": "arithmetic",
+      "prompt": "What is 19 + 25?",
+      "accepted": [
+        "44",
+        "The answer is 44",
+        "19 + 25 = 44"
+      ],
+      "output": "44",
+      "passed": true
+    },
+    {
+      "kind": "arithmetic",
+      "prompt": "Calculate 32 - 17?",
+      "accepted": [
+        "15",
+        "The answer is 15",
+        "32 - 17 = 15"
+      ],
+      "output": "15",
+      "passed": true
+    },
+    {
+      "kind": "factual",
+      "prompt": "What is the capital of Japan? Answer in one word.",
+      "accepted": [
+        "Tokyo"
+      ],
+      "output": "The capital of Japan is the capital of the capital.",
+      "passed": false
+    },
+    {
+      "kind": "factual",
+      "prompt": "How many days are there in a week? Give just the number.",
+      "accepted": [
+        "7",
+        "seven"
+      ],
+      "output": "To find the number, let's break down the problem step by step. We can start by finding the number of days in a week. The number is 2, 4, 6, 8, 11, and is divisible by 2.   Since there are 2 days in an hour, the number is divisible by the number 12 days. This can be done in each week.   Now, we need to …",
+      "passed": false
+    }
+  ],
+  "open_ended": [
+    {
+      "prompt": "Hello, what kind of assistant are you?",
+      "output": "I can help with arithmetic, short passages and local notes. What would you like to try?"
+    },
+    {
+      "prompt": "Why do we see lightning before hearing thunder?",
+      "output": "The lightning before hearing thunder is called lightning. It's like a simple way to see lightning while learning more about lightning and hearing."
+    },
+    {
+      "prompt": "Write a short note thanking a friend for helping me move.",
+      "output": "Hi a friend, I'm so glad you're ready for a long day! I really appreciate your help!"
+    },
+    {
+      "prompt": "I have two hours to study. Help me make a plan.",
+      "output": "I have two hours to study. Help me make a plan."
+    }
+  ],
+  "adaptation": [
+    {
+      "text": "Zora is a copper kite.",
+      "before": 8.727377,
+      "after": 4.97573
+    },
+    {
+      "text": "Zora is a red kite.",
+      "before": 7.306124,
+      "after": 4.822052
+    },
+    {
+      "text": "Can you tell me about plants?",
+      "before": 4.099499,
+      "after": 4.163217
+    },
+    {
+      "text": "Where is the nearest bookstore?",
+      "before": 7.436797,
+      "after": 7.300381
+    },
+    {
+      "text": "The night sky is full of stars.",
+      "before": 5.259179,
+      "after": 5.070835
+    }
+  ],
+  "updates": 12,
+  "head": "Personal output · 3 active branches · rank 24 · 2 added · 0 pruned · 0 rejected · 1638444 bytes"
+}

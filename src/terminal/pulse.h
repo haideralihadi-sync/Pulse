@@ -17,7 +17,7 @@
 typedef struct {
     sqlite3 *db;
     char dir[1024], focus[4][TOPIC], evidence[4096];
-    char pending_subject[TOPIC],pending_action[TOPIC];
+    char pending_subject[TOPIC],pending_action[TOPIC],chat_topic[TOPIC];
     int temporary,core,tty,brief,review,raw,literal;
     int compact,history_tokens;
     uint16_t dialogue[512];
@@ -33,9 +33,12 @@ void finish(sqlite3_stmt *s);
 char *trim(char *s);
 void clean_print(const char *s);
 void remember_focus(pulse *p,const char *topic);
-int reason(pulse *p,char *s);
+enum chat_intent { REPLIED, ASK, TEACH };
+enum chat_intent conversation(pulse *p,const char *s,char prompt[LINE]);
+int reason(pulse *p,char *s,int teach);
 int explain_relation(pulse *p,const char *s);
 void compare(pulse *p,char *input);
+int inline_question(pulse *p,const char *text);
 int plan(pulse *p,char *s);
 int inspect(pulse *p,char *s);
 int archive(pulse *p,const char *s,int explicit_request);

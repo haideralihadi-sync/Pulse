@@ -1,10 +1,5 @@
 {
   "version": "4.0.0",
-  "device": "NVIDIA L4",
-  "precision": "torch.bfloat16",
-  "batch": 24,
-  "seed": 401,
-  "parameters": 43659776,
   "dimensions": [
     12288,
     512,
@@ -13,6 +8,65 @@
     1344,
     512
   ],
+  "inputs": {
+    "documents": {
+      "exercises": 6014,
+      "squad": 4600,
+      "hermes": 900,
+      "mathqa": 900,
+      "nemotron": 284,
+      "constraints": 900,
+      "daily": 2165,
+      "essential": 293,
+      "fineweb": 296,
+      "openo1": 289,
+      "dolma": 296,
+      "kimi": 275,
+      "cascade": 279,
+      "ccmath": 280,
+      "arxiv": 298,
+      "finemath": 281,
+      "ultra": 291,
+      "terminal_lessons": 60
+    },
+    "tokens": {
+      "base": 1003558,
+      "teach": 1459127,
+      "chat": 1345829,
+      "valid": 163623,
+      "answer_valid": 153860
+    },
+    "tokenizer_rows": 53519,
+    "hashes": {
+      "merges.bin": "102d3745134251bcc94b206a64cabb52d7a3c814c9d938afacd889e1c2fb822f",
+      "tokenizer.json": "24528561ef0fd54435da11aaa010cdafa3794d8869d9eed635e8837682bea459",
+      "seed.npz": "6a5ce66ac3e02f0e9d1c0c43f2e51b72e1e66a5b5c3280a07bde707db4fb70c0"
+    },
+    "lesson_repeats": 10
+  },
+  "step": 5088,
+  "tokens": 62521344,
+  "sources": {
+    "mathqa": 1095680,
+    "base": 327680,
+    "nmath": 317440,
+    "chat": 190464,
+    "hermes": 3788800,
+    "constraints": 890880,
+    "teach": 4481024,
+    "nemo": 167936,
+    "essential": 6240256,
+    "magpie0": 8949760,
+    "finemath": 7202816,
+    "education": 8247296,
+    "magpie1": 5965824,
+    "rewrite": 829440,
+    "summaries": 1431552,
+    "magpie2": 4605952,
+    "cosmos": 3739648,
+    "magpie3": 4048896
+  },
+  "batch": 24,
   "history": [
     {
       "loss": 9.462924,
@@ -87,136 +141,12 @@
       "seconds": 977.13
     }
   ],
-  "initialization_seconds": 9.062,
-  "step": 5088,
-  "seconds": 977.4174080229999,
-  "tokens": 62521344,
-  "sources": {
-    "mathqa": 1095680,
-    "base": 327680,
-    "nmath": 317440,
-    "chat": 190464,
-    "hermes": 3788800,
-    "constraints": 890880,
-    "teach": 4481024,
-    "nemo": 167936,
-    "essential": 6240256,
-    "magpie0": 8949760,
-    "finemath": 7202816,
-    "education": 8247296,
-    "magpie1": 5965824,
-    "rewrite": 829440,
-    "summaries": 1431552,
-    "magpie2": 4605952,
-    "cosmos": 3739648,
-    "magpie3": 4048896
-  },
-  "targets": {
-    "mathqa": 1095680,
-    "base": 327680,
-    "nmath": 317440,
-    "chat": 190464,
-    "hermes": 3788800,
-    "constraints": 890880,
-    "teach": 4481024,
-    "nemo": 167936,
-    "essential": 6240256,
-    "magpie0": 8949760,
-    "finemath": 7202816,
-    "education": 8247296,
-    "magpie1": 5965824,
-    "rewrite": 829440,
-    "summaries": 1431552,
-    "magpie2": 4605952,
-    "cosmos": 3739648,
-    "magpie3": 4048896
-  },
-  "available_windows": 2131112,
-  "best": {
-    "loss": 2.938333,
-    "answer_loss": 2.437218,
-    "step": 5088,
-    "seconds": 977.13
-  },
-  "best_sources": {
-    "mathqa": 1095680,
-    "base": 327680,
-    "nmath": 317440,
-    "chat": 190464,
-    "hermes": 3788800,
-    "constraints": 890880,
-    "teach": 4481024,
-    "nemo": 167936,
-    "essential": 6240256,
-    "magpie0": 8949760,
-    "finemath": 7202816,
-    "education": 8247296,
-    "magpie1": 5965824,
-    "rewrite": 829440,
-    "summaries": 1431552,
-    "magpie2": 4605952,
-    "cosmos": 3739648,
-    "magpie3": 4048896
-  },
-  "best_targets": {
-    "mathqa": 1095680,
-    "base": 327680,
-    "nmath": 317440,
-    "chat": 190464,
-    "hermes": 3788800,
-    "constraints": 890880,
-    "teach": 4481024,
-    "nemo": 167936,
-    "essential": 6240256,
-    "magpie0": 8949760,
-    "finemath": 7202816,
-    "education": 8247296,
-    "magpie1": 5965824,
-    "rewrite": 829440,
-    "summaries": 1431552,
-    "magpie2": 4605952,
-    "cosmos": 3739648,
-    "magpie3": 4048896
-  },
-  "inputs": {
-    "documents": {
-      "exercises": 6014,
-      "squad": 4600,
-      "hermes": 900,
-      "mathqa": 900,
-      "nemotron": 284,
-      "constraints": 900,
-      "daily": 2165,
-      "essential": 293,
-      "fineweb": 296,
-      "openo1": 289,
-      "dolma": 296,
-      "kimi": 275,
-      "cascade": 279,
-      "ccmath": 280,
-      "arxiv": 298,
-      "finemath": 281,
-      "ultra": 291,
-      "terminal_lessons": 60
-    },
-    "tokens": {
-      "base": 1003558,
-      "teach": 1459127,
-      "chat": 1345829,
-      "valid": 163623,
-      "answer_valid": 153860
-    },
-    "tokenizer_rows": 53519,
-    "hashes": {
-      "merges.bin": "102d3745134251bcc94b206a64cabb52d7a3c814c9d938afacd889e1c2fb822f",
-      "tokenizer.json": "24528561ef0fd54435da11aaa010cdafa3794d8869d9eed635e8837682bea459",
-      "seed.npz": "6a5ce66ac3e02f0e9d1c0c43f2e51b72e1e66a5b5c3280a07bde707db4fb70c0"
-    },
-    "lesson_repeats": 10
-  },
-  "deployed": {
-    "answer_loss": 2.40968,
-    "loss": 2.920745
+  "parameters": 43665408,
+  "exports": {
+    "Pulse4.bin": {
+      "sha256": "dcb051ff259a3f86b81be683c229dc6631a6faa3c72d30b6b833cbb69091bbdf",
+      "bytes": 44021788
+    }
   },
   "probe": {
     "ids": [
@@ -226,21 +156,399 @@
       200,
       3
     ],
-    "top": 1483,
-    "logit": 9.016660690307617,
-    "logsumexp": 10.834874153137207
+    "top": 2425,
+    "logit": 6.441810131072998,
+    "logsumexp": 8.661534309387207
   },
-  "exports": {
-    "Pulse4.fp16": {
-      "bytes": 87319580,
-      "sha256": "a6c954cbb54ec4717e398e25525ce538edb891f861478abd42ff9927980da0b4"
+  "continuation": {
+    "device": "NVIDIA L4",
+    "torch": "2.14.1+cu130",
+    "seed": 7302,
+    "base_sha256": "841d42197210c21c7a3f0cb7bdff7a4ce87fff9c9e0824af3651046fd369920a",
+    "curriculum_sha256": "93f105f2c59983443d0c18077093cec7e53e570604e7b5c1de11d31233b05f8f",
+    "training_rows": {
+      "math": 26265,
+      "order": 33654,
+      "binding": 33770,
+      "copy": 10155,
+      "dialogue": 3831,
+      "reasoning": 16827,
+      "writing": 5323,
+      "public": 44279
     },
-    "Pulse4.bin": {
-      "bytes": 43999260,
-      "sha256": "841d42197210c21c7a3f0cb7bdff7a4ce87fff9c9e0824af3651046fd369920a"
+    "history": [
+      {
+        "step": 0,
+        "seconds": 9.53,
+        "loss": {
+          "math": 2.230419,
+          "order": 1.665318,
+          "binding": 0.793279,
+          "copy": 1.673566,
+          "dialogue": 1.520297,
+          "reasoning": 1.79839,
+          "writing": 3.06558,
+          "public": 2.116763,
+          "answer_valid": 2.409806,
+          "valid": 2.920816
+        },
+        "objective": 5.906024
+      },
+      {
+        "step": 100,
+        "seconds": 16.13,
+        "loss": {
+          "math": 1.537453,
+          "order": 0.493902,
+          "binding": 0.406229,
+          "copy": 0.782544,
+          "dialogue": 0.160728,
+          "reasoning": 0.343401,
+          "writing": 1.203366,
+          "public": 2.082607,
+          "answer_valid": 2.401333,
+          "valid": 2.91901
+        },
+        "objective": 4.760227
+      },
+      {
+        "step": 500,
+        "seconds": 38.57,
+        "loss": {
+          "math": 1.277735,
+          "order": 0.383781,
+          "binding": 0.082983,
+          "copy": 0.174739,
+          "dialogue": 0.021007,
+          "reasoning": 0.07536,
+          "writing": 0.075738,
+          "public": 1.995172,
+          "answer_valid": 2.384932,
+          "valid": 2.934657
+        },
+        "objective": 4.292207
+      },
+      {
+        "step": 1500,
+        "seconds": 88.63,
+        "loss": {
+          "math": 0.379509,
+          "order": 0.107861,
+          "binding": 0.023065,
+          "copy": 0.050451,
+          "dialogue": 0.00864,
+          "reasoning": 0.05875,
+          "writing": 0.057944,
+          "public": 1.939307,
+          "answer_valid": 2.395077,
+          "valid": 2.987156
+        },
+        "objective": 4.080639
+      },
+      {
+        "step": 3854,
+        "seconds": 202.25,
+        "loss": {
+          "math": 0.07394,
+          "order": 0.02942,
+          "binding": 0.01817,
+          "copy": 0.035775,
+          "dialogue": 0.008786,
+          "reasoning": 0.016662,
+          "writing": 0.036357,
+          "public": 1.902179,
+          "answer_valid": 2.439114,
+          "valid": 3.080704
+        },
+        "objective": 4.053344
+      },
+      {
+        "step": 6188,
+        "seconds": 315.86,
+        "loss": {
+          "math": 0.015282,
+          "order": 0.022866,
+          "binding": 0.007835,
+          "copy": 0.029362,
+          "dialogue": 0.005919,
+          "reasoning": 0.005437,
+          "writing": 0.032805,
+          "public": 1.880488,
+          "answer_valid": 2.456715,
+          "valid": 3.115979
+        },
+        "objective": 4.049683
+      },
+      {
+        "step": 8000,
+        "seconds": 405.81,
+        "loss": {
+          "math": 0.009539,
+          "order": 0.019033,
+          "binding": 0.008337,
+          "copy": 0.024492,
+          "dialogue": 0.006362,
+          "reasoning": 0.004463,
+          "writing": 0.032631,
+          "public": 1.870252,
+          "answer_valid": 2.457214,
+          "valid": 3.121893
+        },
+        "objective": 4.043356
+      }
+    ],
+    "architecture": "first-layer value residuals, 11 x 512 learned scales",
+    "parameters": 43665408,
+    "selected": {
+      "step": 8000,
+      "mix": 0.75,
+      "loss": {
+        "math": 0.173768,
+        "order": 0.128179,
+        "binding": 0.007377,
+        "copy": 0.02987,
+        "dialogue": 0.006681,
+        "reasoning": 0.017733,
+        "writing": 0.051101,
+        "public": 1.790549,
+        "answer_valid": 2.23311,
+        "valid": 2.825463
+      },
+      "objective": 3.77519
+    },
+    "probe": {
+      "ids": [
+        0,
+        2,
+        100,
+        200,
+        3
+      ],
+      "top": 2425,
+      "logit": 6.441810131072998,
+      "logsumexp": 8.661534309387207
+    },
+    "tokens": {
+      "copy": 296072,
+      "writing": 370797,
+      "public": 8042536,
+      "math": 1530805,
+      "reasoning": 878444,
+      "binding": 1496646,
+      "dialogue": 785692,
+      "order": 1338278
+    },
+    "targets": {
+      "copy": 120184,
+      "writing": 204757,
+      "public": 4870912,
+      "math": 351357,
+      "reasoning": 250243,
+      "binding": 393894,
+      "dialogue": 407694,
+      "order": 325422
+    },
+    "examples": {
+      "copy": 16960,
+      "writing": 10432,
+      "public": 53360,
+      "math": 110400,
+      "reasoning": 25074,
+      "binding": 45632,
+      "dialogue": 22976,
+      "order": 43520
+    },
+    "exports": {
+      "Pulse4.bin": {
+        "sha256": "dcb051ff259a3f86b81be683c229dc6631a6faa3c72d30b6b833cbb69091bbdf",
+        "bytes": 44021788
+      }
+    },
+    "interpolation": {
+      "source": {
+        "Pulse4.bin": {
+          "bytes": 44021788,
+          "sha256": "b086e9fb78a577765c84637d180d4e6093ab6486b0b07eeedafeee61fde605aa",
+          "parts": 12
+        }
+      },
+      "source_metrics": {
+        "step": 8000,
+        "objective": 4.043858,
+        "loss": {
+          "math": 0.009677,
+          "order": 0.018631,
+          "binding": 0.008462,
+          "copy": 0.024433,
+          "dialogue": 0.00649,
+          "reasoning": 0.004465,
+          "writing": 0.032753,
+          "public": 1.870719,
+          "answer_valid": 2.45736,
+          "valid": 3.122146
+        }
+      },
+      "candidates": [
+        {
+          "mix": 0.0,
+          "objective": 5.525685,
+          "loss": {
+            "math": 2.262936,
+            "order": 2.039163,
+            "binding": 0.672353,
+            "copy": 1.528326,
+            "dialogue": 1.767049,
+            "reasoning": 1.806557,
+            "writing": 2.875989,
+            "public": 1.753057,
+            "answer_valid": 2.245004,
+            "valid": 2.755304
+          },
+          "probe": {
+            "ids": [
+              0,
+              2,
+              100,
+              200,
+              3
+            ],
+            "top": 1483,
+            "logit": 9.016660690307617,
+            "logsumexp": 10.834874153137207
+          },
+          "sha256": "00f8a6eaea5ac43c00a95a2eff8063e460741f7940d3f23b449511c5c7ec9f15"
+        },
+        {
+          "mix": 0.6,
+          "objective": 3.824448,
+          "loss": {
+            "math": 0.635585,
+            "order": 0.215133,
+            "binding": 0.023831,
+            "copy": 0.087511,
+            "dialogue": 0.040024,
+            "reasoning": 0.067375,
+            "writing": 0.133648,
+            "public": 1.757979,
+            "answer_valid": 2.199249,
+            "valid": 2.772615
+          },
+          "probe": {
+            "ids": [
+              0,
+              2,
+              100,
+              200,
+              3
+            ],
+            "top": 2425,
+            "logit": 8.027959823608398,
+            "logsumexp": 9.358183860778809
+          },
+          "sha256": "90121d886051a1f12a75cdd46002cd4a46f9b552551445f3f591a9894059d980"
+        },
+        {
+          "mix": 0.75,
+          "objective": 3.77519,
+          "loss": {
+            "math": 0.173768,
+            "order": 0.128179,
+            "binding": 0.007377,
+            "copy": 0.02987,
+            "dialogue": 0.006681,
+            "reasoning": 0.017733,
+            "writing": 0.051101,
+            "public": 1.790549,
+            "answer_valid": 2.23311,
+            "valid": 2.825463
+          },
+          "probe": {
+            "ids": [
+              0,
+              2,
+              100,
+              200,
+              3
+            ],
+            "top": 2425,
+            "logit": 6.441810131072998,
+            "logsumexp": 8.661534309387207
+          },
+          "sha256": "dcb051ff259a3f86b81be683c229dc6631a6faa3c72d30b6b833cbb69091bbdf"
+        },
+        {
+          "mix": 0.875,
+          "objective": 3.821726,
+          "loss": {
+            "math": 0.025074,
+            "order": 0.086104,
+            "binding": 0.003929,
+            "copy": 0.01855,
+            "dialogue": 0.002864,
+            "reasoning": 0.006913,
+            "writing": 0.042308,
+            "public": 1.828454,
+            "answer_valid": 2.279392,
+            "valid": 2.888921
+          },
+          "probe": {
+            "ids": [
+              0,
+              2,
+              100,
+              200,
+              3
+            ],
+            "top": 21,
+            "logit": 5.585911273956299,
+            "logsumexp": 8.4215087890625
+          },
+          "sha256": "11a6f56697acd7787bb74786784f3eef617b832af8e37ba0c07ea81555791c05"
+        },
+        {
+          "mix": 1.0,
+          "objective": 3.930055,
+          "loss": {
+            "math": 0.00672,
+            "order": 0.07238,
+            "binding": 0.002805,
+            "copy": 0.016776,
+            "dialogue": 0.002389,
+            "reasoning": 0.004795,
+            "writing": 0.040722,
+            "public": 1.881962,
+            "answer_valid": 2.348813,
+            "valid": 2.9762
+          },
+          "probe": {
+            "ids": [
+              0,
+              2,
+              100,
+              200,
+              3
+            ],
+            "top": 100,
+            "logit": 5.907528400421143,
+            "logsumexp": 8.433180809020996
+          },
+          "sha256": "33b042b5198b692bf0c570173f3bb16ca0f522acf8a8660a8e141d6629195fc7"
+        }
+      ],
+      "rule": "minimum development objective with at most 3% loss increase on either original stream"
+    },
+    "files": {
+      "model.py": "d2516c56c4ac0f80a99a3562dc960ef651143d92f59cba56f64e4f428adacb1b",
+      "restore.py": "46759235a7e0c82aee47c74997369de8adf28e176cade9b6362cf8a0be1269e7",
+      "corpus.py": "fa6159feb368cec4e28720a30e628ffd3bb8fcfc3632189ba92a4e30cc2a14b6",
+      "verify.py": "27b307abe8a7b4b3866c92d5fcedc8ba17e96b4c658355e879e16892fab6380b",
+      "continue_train.py": "365630e177d221950cb8177b4e35b7e0f38867727459c52be51955caf98c295a",
+      "Pulse4.json": "09a9fa7ad6b4a5ceb02513cbab0726221478365ca7181e6cd2f6277f9c47ecc5",
+      "curriculum.npz": "93f105f2c59983443d0c18077093cec7e53e570604e7b5c1de11d31233b05f8f",
+      "Pulse4.bin": "841d42197210c21c7a3f0cb7bdff7a4ce87fff9c9e0824af3651046fd369920a"
     }
   },
-  "local": {
+  "baseline_cpu": {
     "seed": 410,
     "trainable": 9342464,
     "source_sha256": "b59cb8a631fa97925729577e7f1af0480061b4c6a3e516647be279a91e6aa853",
@@ -343,8 +651,16 @@
     "selected_quantized_answer_loss": 2.127856,
     "elapsed": 277.78
   },
+  "pretraining_note": "Top-level steps, sources, history and tokens describe V4 pretraining only. See continuation for new training and selection.",
+  "device": "NVIDIA L4",
+  "deployed": {
+    "loss": 2.825463,
+    "answer_loss": 2.23311
+  },
   "test": {
-    "answer_loss": 2.595135,
-    "loss": 3.008679
-  }
+    "answer_loss": 2.567833,
+    "loss": 3.06668
+  },
+  "evaluation_note": "Selection used the first 32 development windows per original stream. Test is on original windows 112-239. Model is a local V4 continuation.",
+  "runtime_seconds": 407.72
 }

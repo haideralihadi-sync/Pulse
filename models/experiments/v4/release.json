@@ -1,0 +1,350 @@
+{
+  "version": "4.0.0",
+  "device": "NVIDIA L4",
+  "precision": "torch.bfloat16",
+  "batch": 24,
+  "seed": 401,
+  "parameters": 43659776,
+  "dimensions": [
+    12288,
+    512,
+    12,
+    8,
+    1344,
+    512
+  ],
+  "history": [
+    {
+      "loss": 9.462924,
+      "answer_loss": 9.439289,
+      "step": 0,
+      "seconds": 9.06
+    },
+    {
+      "loss": 6.660664,
+      "answer_loss": 6.467148,
+      "step": 40,
+      "seconds": 16.97
+    },
+    {
+      "loss": 4.441635,
+      "answer_loss": 4.123903,
+      "step": 568,
+      "seconds": 112.9
+    },
+    {
+      "loss": 3.837858,
+      "answer_loss": 3.412793,
+      "step": 1071,
+      "seconds": 209.38
+    },
+    {
+      "loss": 3.546039,
+      "answer_loss": 3.078676,
+      "step": 1576,
+      "seconds": 305.56
+    },
+    {
+      "loss": 3.382267,
+      "answer_loss": 2.89584,
+      "step": 2080,
+      "seconds": 401.64
+    },
+    {
+      "loss": 3.27167,
+      "answer_loss": 2.779752,
+      "step": 2576,
+      "seconds": 497.5
+    },
+    {
+      "loss": 3.156067,
+      "answer_loss": 2.654762,
+      "step": 3080,
+      "seconds": 593.39
+    },
+    {
+      "loss": 3.118972,
+      "answer_loss": 2.625372,
+      "step": 3584,
+      "seconds": 689.4
+    },
+    {
+      "loss": 3.034992,
+      "answer_loss": 2.535312,
+      "step": 4080,
+      "seconds": 785.25
+    },
+    {
+      "loss": 2.998462,
+      "answer_loss": 2.503151,
+      "step": 4584,
+      "seconds": 881.17
+    },
+    {
+      "loss": 2.938333,
+      "answer_loss": 2.437218,
+      "step": 5088,
+      "seconds": 977.13
+    }
+  ],
+  "initialization_seconds": 9.062,
+  "step": 5088,
+  "seconds": 977.4174080229999,
+  "tokens": 62521344,
+  "sources": {
+    "mathqa": 1095680,
+    "base": 327680,
+    "nmath": 317440,
+    "chat": 190464,
+    "hermes": 3788800,
+    "constraints": 890880,
+    "teach": 4481024,
+    "nemo": 167936,
+    "essential": 6240256,
+    "magpie0": 8949760,
+    "finemath": 7202816,
+    "education": 8247296,
+    "magpie1": 5965824,
+    "rewrite": 829440,
+    "summaries": 1431552,
+    "magpie2": 4605952,
+    "cosmos": 3739648,
+    "magpie3": 4048896
+  },
+  "targets": {
+    "mathqa": 1095680,
+    "base": 327680,
+    "nmath": 317440,
+    "chat": 190464,
+    "hermes": 3788800,
+    "constraints": 890880,
+    "teach": 4481024,
+    "nemo": 167936,
+    "essential": 6240256,
+    "magpie0": 8949760,
+    "finemath": 7202816,
+    "education": 8247296,
+    "magpie1": 5965824,
+    "rewrite": 829440,
+    "summaries": 1431552,
+    "magpie2": 4605952,
+    "cosmos": 3739648,
+    "magpie3": 4048896
+  },
+  "available_windows": 2131112,
+  "best": {
+    "loss": 2.938333,
+    "answer_loss": 2.437218,
+    "step": 5088,
+    "seconds": 977.13
+  },
+  "best_sources": {
+    "mathqa": 1095680,
+    "base": 327680,
+    "nmath": 317440,
+    "chat": 190464,
+    "hermes": 3788800,
+    "constraints": 890880,
+    "teach": 4481024,
+    "nemo": 167936,
+    "essential": 6240256,
+    "magpie0": 8949760,
+    "finemath": 7202816,
+    "education": 8247296,
+    "magpie1": 5965824,
+    "rewrite": 829440,
+    "summaries": 1431552,
+    "magpie2": 4605952,
+    "cosmos": 3739648,
+    "magpie3": 4048896
+  },
+  "best_targets": {
+    "mathqa": 1095680,
+    "base": 327680,
+    "nmath": 317440,
+    "chat": 190464,
+    "hermes": 3788800,
+    "constraints": 890880,
+    "teach": 4481024,
+    "nemo": 167936,
+    "essential": 6240256,
+    "magpie0": 8949760,
+    "finemath": 7202816,
+    "education": 8247296,
+    "magpie1": 5965824,
+    "rewrite": 829440,
+    "summaries": 1431552,
+    "magpie2": 4605952,
+    "cosmos": 3739648,
+    "magpie3": 4048896
+  },
+  "inputs": {
+    "documents": {
+      "exercises": 6014,
+      "squad": 4600,
+      "hermes": 900,
+      "mathqa": 900,
+      "nemotron": 284,
+      "constraints": 900,
+      "daily": 2165,
+      "essential": 293,
+      "fineweb": 296,
+      "openo1": 289,
+      "dolma": 296,
+      "kimi": 275,
+      "cascade": 279,
+      "ccmath": 280,
+      "arxiv": 298,
+      "finemath": 281,
+      "ultra": 291,
+      "terminal_lessons": 60
+    },
+    "tokens": {
+      "base": 1003558,
+      "teach": 1459127,
+      "chat": 1345829,
+      "valid": 163623,
+      "answer_valid": 153860
+    },
+    "tokenizer_rows": 53519,
+    "hashes": {
+      "merges.bin": "102d3745134251bcc94b206a64cabb52d7a3c814c9d938afacd889e1c2fb822f",
+      "tokenizer.json": "24528561ef0fd54435da11aaa010cdafa3794d8869d9eed635e8837682bea459",
+      "seed.npz": "6a5ce66ac3e02f0e9d1c0c43f2e51b72e1e66a5b5c3280a07bde707db4fb70c0"
+    },
+    "lesson_repeats": 10
+  },
+  "deployed": {
+    "answer_loss": 2.40968,
+    "loss": 2.920745
+  },
+  "probe": {
+    "ids": [
+      0,
+      2,
+      100,
+      200,
+      3
+    ],
+    "top": 1483,
+    "logit": 9.016660690307617,
+    "logsumexp": 10.834874153137207
+  },
+  "exports": {
+    "Pulse4.fp16": {
+      "bytes": 87319580,
+      "sha256": "a6c954cbb54ec4717e398e25525ce538edb891f861478abd42ff9927980da0b4"
+    },
+    "Pulse4.bin": {
+      "bytes": 43999260,
+      "sha256": "841d42197210c21c7a3f0cb7bdff7a4ce87fff9c9e0824af3651046fd369920a"
+    }
+  },
+  "local": {
+    "seed": 410,
+    "trainable": 9342464,
+    "source_sha256": "b59cb8a631fa97925729577e7f1af0480061b4c6a3e516647be279a91e6aa853",
+    "source_device": "NVIDIA L4",
+    "pytorch": "2.2.2",
+    "device": "cpu",
+    "stage": "assistant-only, last three blocks and final norm",
+    "history": [
+      {
+        "step": 0,
+        "seconds": 2.9,
+        "tokens": 0,
+        "targets": 0,
+        "teach": 0,
+        "chat": 0,
+        "answer_loss": 2.148645
+      },
+      {
+        "step": 8,
+        "seconds": 7.51,
+        "tokens": 3456,
+        "targets": 1891,
+        "teach": 1536,
+        "chat": 1920,
+        "answer_loss": 2.147897
+      },
+      {
+        "step": 32,
+        "seconds": 17.08,
+        "tokens": 13696,
+        "targets": 6969,
+        "teach": 7040,
+        "chat": 6656,
+        "answer_loss": 2.148195
+      },
+      {
+        "step": 80,
+        "seconds": 33.29,
+        "tokens": 34048,
+        "targets": 16361,
+        "teach": 18688,
+        "chat": 15360,
+        "answer_loss": 2.143226
+      },
+      {
+        "step": 160,
+        "seconds": 59.22,
+        "tokens": 68992,
+        "targets": 33955,
+        "teach": 38016,
+        "chat": 30976,
+        "answer_loss": 2.138139
+      },
+      {
+        "step": 240,
+        "seconds": 84.58,
+        "tokens": 103424,
+        "targets": 51278,
+        "teach": 57728,
+        "chat": 45696,
+        "answer_loss": 2.134504
+      },
+      {
+        "step": 320,
+        "seconds": 114.44,
+        "tokens": 139008,
+        "targets": 69411,
+        "teach": 76288,
+        "chat": 62720,
+        "answer_loss": 2.131144
+      },
+      {
+        "step": 400,
+        "seconds": 154.48,
+        "tokens": 173568,
+        "targets": 88132,
+        "teach": 94720,
+        "chat": 78848,
+        "answer_loss": 2.128049
+      }
+    ],
+    "selected": {
+      "step": 400,
+      "seconds": 154.48,
+      "tokens": 173568,
+      "targets": 88132,
+      "teach": 94720,
+      "chat": 78848,
+      "answer_loss": 2.128049
+    },
+    "initial_metrics": {
+      "loss": 2.938352,
+      "answer_loss": 2.437124
+    },
+    "starting_export": {
+      "bytes": 43999260,
+      "sha256": "b59cb8a631fa97925729577e7f1af0480061b4c6a3e516647be279a91e6aa853",
+      "parts": 11
+    },
+    "selected_quantized_answer_loss": 2.127856,
+    "elapsed": 277.78
+  },
+  "test": {
+    "answer_loss": 2.595135,
+    "loss": 3.008679
+  }
+}
