@@ -239,13 +239,17 @@ enum chat_intent conversation(pulse *p,const char *s,char prompt[LINE]) {
     }
     if (q!=start && begins(q,"if ")) q+=3;
     if (discussion(p,q)) return REPLIED;
+    static const char prefix[]="tell me ";
+    const size_t qlen=strlen(q);
     if (IS(q,"do you remember me","what about me","about me","what do you know about me","what can you remember about me"))
         strcpy(prompt,"what do you know about me");
     else if (IS(q,"what can you remember","what have you saved","what do you remember so far"))
         strcpy(prompt,"what do you remember");
-    else if (q!=start&&begins(q,"about ")&&strlen(q)+8<LINE)
-        snprintf(prompt,LINE,"tell me %s",q);
-    else strcpy(prompt,q);
+    else if (q!=start&&begins(q,"about ")&&qlen<=LINE-sizeof prefix) {
+        /* Reserve the terminating byte. If the prefix cannot fit, keep q intact. */
+        memcpy(prompt,prefix,sizeof prefix-1);
+        memcpy(prompt+sizeof prefix-1,q,qlen+1);
+    } else strcpy(prompt,q);
     const char *answer=social(p,q);
     if (!answer && q!=start) answer=social(p,start);
     for (int pass=0;pass<3&&!answer;pass++) {

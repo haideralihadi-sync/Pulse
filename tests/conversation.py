@@ -58,6 +58,14 @@ with tempfile.TemporaryDirectory() as tmp:
     out = chat("Hi, I am Nora", "I am fine what about you?", "I'm feeling tired", "/memory", "/facts")
     assert "Hi!" in out and "Glad to hear" in out and "sorry to hear" in out and out.endswith(empty), out
 
+    # "pls " expands to "tell me ". Exercise exactly 2047 bytes and one past
+    # that limit under the sanitizer. Neither question should become a fact.
+    limit = 2047 - len("tell me about ")
+    out = chat("pls about " + "x" * limit, "/why",
+               "pls about " + "x" * (limit + 1), "/why", "/memory", "/facts",
+               flags=("--compact", "--temporary"))
+    assert out.count("No supported answer") == 2 and out.endswith(empty), out
+
     # Memory writes are still possible for actual teaching and explicit corrections.
     chat("Hi, my name is Ada.", "My keys are in the bag. The bag is in the car.",
          "Pip is a robin. A robin is a bird. A bird can fly.", "Teach What does CPU mean? = processor")
