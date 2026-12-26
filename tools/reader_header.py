@@ -1,5 +1,8 @@
 """Emit only validated numeric arrays and ASCII dictionary entries."""
+import argparse
+from pathlib import Path
 import json
+import architecture
 import math
 from train_reader import ROOT, SHAPES, validate
 
@@ -11,6 +14,7 @@ def emit(folder, target):
     names = ('rank_w', 'rank_b', 'rank_head', 'rank_bias',
              'check_w', 'check_b', 'check_head', 'check_bias', 'cutoff')
     with target.open('w') as f:
+        architecture.emit(f, folder/'Architecture.json', info['sha256'])
         offset = 0
         for name, shape in zip(names, SHAPES):
             n = math.prod(shape)
@@ -30,4 +34,8 @@ def emit(folder, target):
 
 
 if __name__ == '__main__':
-    emit(ROOT/'models', ROOT/'build/reader_weights.h')
+    cli = argparse.ArgumentParser()
+    cli.add_argument('--model', type=Path, default=ROOT/'models')
+    cli.add_argument('--output', type=Path, default=ROOT/'build/reader_weights.h')
+    args = cli.parse_args()
+    emit(args.model, args.output)

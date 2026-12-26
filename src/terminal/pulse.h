@@ -9,7 +9,7 @@
 #include <ctype.h>
 #include "pulse_chat.h"
 #include "pulse_sense.h"
-#define TERM_VERSION "2.5.0"
+#define TERM_VERSION "3.0.0"
 #define TOPIC 80
 #define LINE 2048
 #define DEPTH 12
@@ -18,7 +18,9 @@ typedef struct {
     sqlite3 *db;
     char dir[1024], focus[4][TOPIC], evidence[4096];
     char pending_subject[TOPIC],pending_action[TOPIC];
-    int temporary;
+    int temporary,core,tty,brief,review;
+    char excerpt[850],citation[380];
+    char history[3200],pending[LINE],last_question[LINE],voice[128];
     mc_memory memory;
     mc_session session;
 } pulse;
@@ -37,5 +39,16 @@ int archive(pulse *p,const char *s,int explicit_request);
 int scripture(pulse *p,const char *s);
 int reading(pulse *p,char *line,int automatic);
 void device(void);
+void architecture(void);
+void select_architecture(int enabled);
+void adapt_init(pulse *p);
+void adapt_turn(pulse *p,const char *text);
+void forget_patterns(pulse *p);
+int adaptation(pulse *p,char *s);
+int corrected(pulse *p,const char *s);
+int generation_available(pulse *p);
+void conversation_context(pulse *p,char *out,size_t cap);
+void generate_reply(pulse *p);
+void stop_generator(void);
 int benchmark(void);
 #endif

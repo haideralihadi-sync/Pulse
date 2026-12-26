@@ -1,5 +1,6 @@
 /* Keep numerical operations and route priorities aligned with tools/train_reader.py. */
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 #include "reading.h"
 #include "reader_weights.h"
@@ -7,6 +8,19 @@
 #define HIDDEN 32
 #define VERIFY 16
 #define EXTRA 8
+
+static int evolved;
+void select_architecture(int enabled) {evolved=REFINEMENTS?enabled:0;}
+void architecture(void) {
+    printf("Active reader · %s\n",evolved?"evolved":"base");
+    printf("Reader · shared %d · 5 specialists · verifier %d · %d residual blocks · %d extra bytes\n",
+           HIDDEN,VERIFY,REFINEMENTS,REFINEMENT_BYTES);
+#if REFINEMENTS
+    for (int i=0;i<REFINEMENTS;i++)
+        printf("  %d. %d inputs → %d %s units\n",i+1,blocks[i].fan,blocks[i].width,
+               blocks[i].smooth?"tanh":"ReLU");
+#endif
+}
 
 static int route(const float *x) {
     if (x[18]) return 1;
@@ -93,6 +107,45 @@ int rank_passage(const char *question,const char *body,reading_result *r,int sea
         if (v>0) verdict+=v*check_head[j];
     }
     r->confidence=verdict+missing_bias(question,rows[winner].covered);
+#if REFINEMENTS
+    if (!evolved) return r->confidence>=r->threshold;
+    float state[READ_DIM+EXTRA+READ_SIGNALS+3+4*12];
+    memcpy(state,input,sizeof input);
+    read_signals(question,body,state+READ_DIM+EXTRA);
+    int n=READ_DIM+EXTRA+READ_SIGNALS;
+    char words[READ_VOCAB][READ_TOKEN];
+    int size=read_vocabulary(question,words);
+    double sum=0;
+    float low=0,high=0;
+    for (int i=0;i<size;i++) {
+        int lo=0,hi=VOCAB_COUNT;
+        while (lo<hi) {
+            int mid=(lo+hi)/2;
+            int cmp=strcmp(words[i],lexicon[mid].word);
+            if (cmp==0) {
+                float z=lexicon[mid].bias;
+                sum+=z;low=fminf(low,z);high=fmaxf(high,z);
+                break;
+            }
+            if (cmp<0) hi=mid;else lo=mid+1;
+        }
+    }
+    state[n++]=(float)sum;state[n++]=low;state[n++]=high;
+    for (int k=0;k<REFINEMENTS;k++) {
+        int fan=blocks[k].fan,width=blocks[k].width;
+        const float *weights=blocks[k].weight,*bias=weights+width*fan;
+        float shift=bias[2*width];
+        for (int j=0;j<width;j++) {
+            float h=bias[j];
+            for (int i=0;i<fan;i++) h+=state[blocks[k].edge[i]]*weights[i*width+j];
+            state[n+j]=blocks[k].smooth?tanhf(h):fmaxf(h,0);
+            shift+=state[n+j]*bias[width+j];
+        }
+        n+=width;
+        r->confidence+=shift;
+    }
+    r->threshold=reader_cut;
+#endif
     return r->confidence>=r->threshold;
 }
 

@@ -1,6 +1,6 @@
 # Pulse Reader
 
-Pulse 2.5 can select a sentence from an English passage. It quotes existing text. It can miss a relevant sentence or return a superficially related one, especially when the question assumes something false. Check the excerpt against the original source.
+Pulse 3 uses the established 2.5 reader by default and adds an [experimental evolved verifier](PULSE-3.md). It can select a sentence from an English passage. It quotes existing text. It can miss a relevant sentence or return a superficially related one, especially when the question assumes something false. Check the excerpt against the original source.
 
 ## Use it offline
 

@@ -215,3 +215,66 @@ int read_features(const char *q,const char *text,sentence *out) {
     }
     return count;
 }
+
+/* New verifier inputs. Compare sequences of question words (including function
+   words) to the passage. No answer labels, external vocabulary or allocation. */
+void read_signals(const char *question,const char *body,float *x) {
+    char q[READ_WORDS][READ_TOKEN],word[READ_TOKEN];
+    int n=0,neg=0,scale=0,chars=0;
+    const char *end=question+strlen(question);
+    while (n<READ_WORDS&&token(&question,end,q[n])) {
+        const char *w=q[n++];
+        chars+=(int)strlen(w);
+        if (!strcmp(w,"not")||!strcmp(w,"no")||!strcmp(w,"never")||
+            !strcmp(w,"except")||!strcmp(w,"without")) neg++;
+        if (!strcmp(w,"first")||!strcmp(w,"last")||!strcmp(w,"most")||
+            !strcmp(w,"least")||!strcmp(w,"only")||!strcmp(w,"all")||!strcmp(w,"always")) scale++;
+    }
+    memset(x,0,sizeof(float)*READ_SIGNALS);
+    if (!n) return;
+    end=body+strlen(body);
+    int count=0,run[READ_WORDS+1]={0},best[READ_WORDS]={0},freq[READ_WORDS]={0};
+    while (count<2048&&token(&body,end,word)) {
+        count++;
+        for (int i=n-1;i>=0;i--) {
+            if (!strcmp(word,q[i])) {
+                run[i+1]=run[i]+1;
+                if (best[i]<run[i+1]) best[i]=run[i+1];
+                freq[i]++;
+            } else run[i+1]=0;
+        }
+    }
+    int longest=0,gaps=0;
+    for (int i=0;i<n;i++) {
+        x[0]+=best[i]>0;
+        x[1]+=best[i]>=2;
+        x[2]+=best[i]>=3;
+        x[3]+=freq[i]>1;
+        x[4]+=!best[i]&&stop(q[i]);
+        x[5]+=!best[i]&&strlen(q[i])>4;
+        if (!best[i]&&i&&!best[i-1]) gaps++;
+        if (longest<best[i]) longest=best[i];
+    }
+    for (int i=0;i<6;i++) x[i]/=n;
+    x[6]=(float)longest/n;
+    x[7]=(float)gaps/n;
+    x[8]=neg>0;
+    x[9]=scale>0;
+    x[10]=(float)chars/(10*n);
+    x[11]=best[n-1]>0;
+    x[12]=n>1&&best[1]>0;
+    x[13]=!strcmp(q[0],"what")&&n>1&&!strcmp(q[1],"is");
+    x[14]=(float)count/256;
+    x[15]=(float)n/(count+n);
+}
+
+int read_vocabulary(const char *q,char words[READ_VOCAB][READ_TOKEN]) {
+    int n=0;
+    const char *end=q+strlen(q);
+    while (n<READ_VOCAB&&token(&q,end,words[n])) {
+        int i=0;
+        while (i<n&&strcmp(words[i],words[n])) i++;
+        if (i==n) n++;
+    }
+    return n;
+}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0
+
+- Generate open-ended replies and review drafts with a separately installed local GGUF. Keep prompts on a private Unix socket and the compact core available with `--core`.
+- Learn word transitions from ordinary turns, adapt the active context length and accept explicit corrections. Use `/reflect` to identify conflicting facts or a useful next step.
+- Search, train and compile new reader architectures offline. The first experimental checkpoint has two additional layers and remains opt-in. See [results and limits](docs/PULSE-3.md).
+- Keep the existing data directory and add tables without deleting earlier observations. Temporary sessions isolate saved learning.
+
 ## 2.5.0
 
 - Add a shared sentence ranker, five specialist scoring heads, cross-sentence evidence pooling, a verifier and a 256-entry word table. Use `/why` to inspect the decision.

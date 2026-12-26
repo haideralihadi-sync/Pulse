@@ -224,7 +224,10 @@ int reason(pulse *p,char *s) {
     if (!strncmp(s,"/forget ",8)) {
         sqlite3_stmt *q=query(p->db,"DELETE FROM fact WHERE id=?",trim(s+8),NULL,NULL);
         finish(q);
-        puts(sqlite3_changes(p->db)?"Fact removed.":"Unknown fact ID.");
+        if (sqlite3_changes(p->db)) {
+            forget_patterns(p);
+            puts("Fact removed. Cleared personal word patterns.");
+        } else puts("Unknown fact ID.");
         p->evidence[0]=0;memset(p->focus,0,sizeof p->focus);
         return 1;
     }

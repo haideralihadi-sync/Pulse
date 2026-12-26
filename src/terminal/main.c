@@ -69,6 +69,7 @@ static void initialize(pulse *p) {
         "FROM fact a JOIN fact b ON a.subject=b.subject WHERE a.rel='is' AND a.polarity=1 AND b.rel='can' "
         "AND NOT EXISTS(SELECT 1 FROM fact c WHERE c.subject=a.subject AND c.rel='is' AND c.object=a.object AND c.polarity=-1) "
         "GROUP BY a.object,b.object HAVING support>=2;");
+    adapt_init(p);
     reason(p,"/auto-review");
 }
 static void load_chat(pulse *p) {
@@ -89,7 +90,7 @@ static void save_chat(pulse *p) {
     sqlite3_bind_blob(q,1,buf,sizeof buf,SQLITE_TRANSIENT);finish(q);
 }
 static void help(void) {
-    puts("Pulse 2 · terminal only\n"
+    puts("Pulse 3 · offline terminal\n"
     "  Pip is a robin. A robin is a bird. A bird can fly.\n"
     "  Can Pip fly?     Why?      /facts    /patterns    /forget ID\n"
     "  /focus           /memory   /review   /ask         /new     /quit\n"
@@ -100,21 +101,86 @@ static void help(void) {
     "  /series 1 2 4 8  /bits 0101      /code TEXT         /text TEXT\n"
     "  /inspect FILE    /bytes FILE     /rgb FILE          /labels\n"
     "  /teach LABEL /inspect FILE       /teach LABEL /bits 0101    /unlabel ID\n"
+    "  /generate REQUEST   /solve REQUEST   /model    /learning    /predict WORDS    /reflect\n"
+    "  /shorter    /normal    /longer    /correct ANSWER    /corrections\n"
+    "  /forget-correction ID   /forget-patterns   /reader base   /reader evolved\n"
     "  /forget-chat ID  /status   /help\n"
-    "Run pulse --temporary for a blank, unsaved session. Use pulse --bench to time rule decisions.");
+    "Flags: --temporary (unsaved), --core (no GGUF), --evolved (experimental reader), --bench.");
 }
+static int creative(const char *s) {
+    const char *lead[]={"write ","explain ","draft ","compose ","summarize ","brainstorm ",
+        "design ","describe ","translate ","tell me ","compare ","give me ","create ","suggest ",
+        "can you ","could you ","help me ","how do ","how can ","imagine ","rewrite ","make ",
+        "what if ","why does ","why do ","why is ","why are ","please ","outline ",NULL};
+    for (int i=0;lead[i];i++) if (!strncasecmp(s,lead[i],strlen(lead[i]))) return 1;
+    return 0;
+}
+
+static void reflect(pulse *p) {
+    sqlite3_stmt *q=query(p->db,
+        "SELECT a.id,b.id FROM fact a JOIN fact b ON a.subject=b.subject AND a.rel=b.rel "
+        "AND a.object=b.object AND a.polarity<>b.polarity AND a.id<b.id ORDER BY a.id LIMIT 1",NULL,NULL,NULL);
+    if (step(q)==SQLITE_ROW) {
+        printf("I found a contradiction. Check observations #%lld and #%lld in /facts.\n",
+               sqlite3_column_int64(q,0),sqlite3_column_int64(q,1));
+        finish(q);return;
+    }
+    finish(q);
+    q=query(p->db,"SELECT 1 FROM task WHERE active=1 AND done=0",NULL,NULL,NULL);
+    int goal=step(q)==SQLITE_ROW;
+    finish(q);
+    if (goal) {plan(p,"/next");return;}
+    q=query(p->db,"SELECT 1 FROM patterns LIMIT 1",NULL,NULL,NULL);
+    int pattern=step(q)==SQLITE_ROW;
+    finish(q);
+    if (pattern) {reason(p,"/ask");return;}
+    load_chat(p);
+    for (int i=0;i<MC_SLOTS;i++) {
+        const mc_item *it=&p->memory.items[i];
+        if (it->kind==MC_GAP) {
+            printf("What should I know about %s? Teach me with Teach %s = answer.\n",it->key,it->key);
+            return;
+        }
+    }
+    for (int i=0;i<MC_SLOTS;i++) {
+        const mc_item *it=&p->memory.items[i];
+        if (it->kind&&(!strcmp(it->key,"my project")||!strcmp(it->key,"my goal"))) {
+            if (generation_available(p))
+                strcpy(p->pending,"Suggest one useful next experiment for my stated project or goal. Say how to check success.");
+            else printf("What is one measurable result you want for %s? Use /goal to track it.\n",it->value);
+            return;
+        }
+    }
+    puts("Tell me a goal or teach me a few examples so I can suggest a next step.");
+}
+
 static void turn(pulse *p,char *line) {
     char *s=trim(line);
     if (!*s) return;
     if (strcasecmp(s,"yes")&&strcasecmp(s,"no")&&strcasecmp(s,"why")&&strcasecmp(s,"why?")&&strcmp(s,"/why"))
         p->pending_subject[0]=0;
     for (const char *c=s;*c;c++) if ((unsigned char)*c<32||*c==127) {puts("Control characters rejected.");return;}
-    if (mc_sensitive(s)||!strncasecmp(s,"don't remember ",15)||!strncasecmp(s,"do not remember ",16)) {puts("Skipped sensitive input.");return;}
+    const char *body=s;
+    if (!strncmp(body,"/generate ",10)) body+=10;
+    else if (!strncmp(body,"/solve ",7)) body+=7;
+    else if (!strncmp(body,"/correct ",9)) body+=9;
+    while (*body==' ') body++;
+    if (mc_sensitive(s)||!strncasecmp(body,"don't remember ",15)||!strncasecmp(body,"do not remember ",16)
+            ||!strncasecmp(body,"don’t remember ",strlen("don’t remember "))) {
+        p->last_question[0]=0;
+        puts("Skipped sensitive input.");return;
+    }
     if (strcmp(s,"/why")&&strcasecmp(s,"why")&&strcasecmp(s,"why?")) p->evidence[0]=0;
     if (!strcmp(s,"/help")) {help();return;}
     if (!strcmp(s,"/new")) {
+        p->last_question[0]=p->history[0]=0;stop_generator();
         mc_new(&p->session);memset(p->focus,0,sizeof p->focus);p->evidence[0]=0;
         puts("New context. Saved memories kept.");return;
+    }
+    if (adaptation(p,s)) return;
+    if (!strcmp(s,"/reflect")) {reflect(p);return;}
+    if (!strcmp(s,"/reader base")||!strcmp(s,"/reader evolved")) {
+        select_architecture(!strcmp(s,"/reader evolved"));architecture();return;
     }
     if (!strcmp(s,"/status")) {
         sqlite3_stmt *q=query(p->db,"SELECT (SELECT count(*) FROM fact),(SELECT count(*) FROM label),(SELECT count(*) FROM task WHERE done=0)",NULL,NULL,NULL);
@@ -141,8 +207,38 @@ static void turn(pulse *p,char *line) {
     if (!strncmp(s,"/think ",7)) {compare(p,s+7);return;}
     if (reading(p,s,0)) return;
     if (!strncasecmp(s,"explain ",8)&&isdigit((unsigned char)s[8])&&strchr(s+8,':')) {scripture(p,trim(s+8));return;}
-    if (inspect(p,s)||plan(p,s)||reason(p,s)) return;
+    if (inspect(p,s)||plan(p,s)) return;
+    p->review=!strncmp(s,"/solve ",7);
+    int explicit_request=p->review||!strncmp(s,"/generate ",10);
+    if (explicit_request) {
+        s=trim(s+(p->review?7:10));
+        if (!*s) {puts("Use /generate REQUEST");return;}
+    }
+    int chat=*s!='/'||explicit_request;
+    int why=!strcasecmp(s,"why")||!strcasecmp(s,"why?");
+    if (chat&&!explicit_request&&strlen(s)>=MC_INPUT&&!generation_available(p)) {
+        puts("Use up to 383 bytes for core chat.");return;
+    }
+    if (explicit_request&&!generation_available(p)) {
+        puts("No local GGUF available. Use /model to check the active engine.");return;
+    }
+    if (chat&&!why&&(explicit_request||strncasecmp(s,"forget ",7))) {
+        adapt_turn(p,s);
+        if (corrected(p,s)) return;
+    }
     load_chat(p);
+    if (explicit_request||(chat&&creative(s)&&generation_available(p))) {
+        strcpy(p->pending,s);
+        return;
+    }
+    if (!strncasecmp(s,"can ",4)&&strchr(s,'?')&&strncasecmp(s,"can it ",7)&&
+        strncasecmp(s,"can they ",9)&&generation_available(p)) {
+        sqlite3_stmt *q=query(p->db,"SELECT 1 FROM fact WHERE lower(substr(?1,1,length(subject)+1))=lower(subject||' ') LIMIT 1",s+4,NULL,NULL);
+        int known=step(q)==SQLITE_ROW;
+        finish(q);
+        if (!known&&!strchr(s,'.')) {strcpy(p->pending,s);return;}
+    }
+    if (reason(p,s)) return;
     if (!strcmp(s,"/memory")) {
         for (int i=0;i<MC_SLOTS;i++) if (p->memory.items[i].kind)
             printf("#%d  %s → %s\n",i,p->memory.items[i].key,p->memory.items[i].kind==MC_GAP?"?":p->memory.items[i].value);
@@ -152,13 +248,21 @@ static void turn(pulse *p,char *line) {
         char *end;
         long id=strtol(s+13,&end,10);
         if (*end||id<0||id>=MC_SLOTS||!mc_remove(&p->memory,&p->session,(int)id)) puts("Unknown memory slot.");
-        else {save_chat(p);puts("Removed.");}
+        else {save_chat(p);forget_patterns(p);puts("Removed. Cleared personal word patterns.");}
         return;
     }
     if (s[0]=='/') {puts("Unknown command. See /help.");return;}
     p->evidence[0]=0;
     mc_reply reply;
+    if (strlen(s)>=MC_INPUT&&generation_available(p)) {strcpy(p->pending,s);return;}
     if (strlen(s)>=MC_INPUT||!mc_chat(&p->memory,&p->session,s,&reply)) {puts("Use up to 383 bytes for chat.");return;}
+    if (reply.type==MC_FORGOT) forget_patterns(p);
+    if ((reply.type==MC_UNKNOWN||reply.type==MC_LIMIT||
+         (reply.type==MC_TALK&&strstr(reply.text,"not sure"))) && generation_available(p)) {
+        /* A guess or a generated answer never becomes a labeled fact. */
+        p->session.pending=0;
+        strcpy(p->pending,s);return;
+    }
     if (reply.type!=MC_PRIVATE) save_chat(p);
     if ((reply.type==MC_UNKNOWN || (reply.type==MC_TALK&&strstr(reply.text,"not sure"))) &&
         (archive(p,s,0)||reading(p,s,1))) return;
@@ -181,9 +285,15 @@ int benchmark(void) {
 }
 static int process(pulse *p,char *s) {
     if (!strcmp(s,"/quit")||!strcmp(s,"/exit")) return 0;
+    p->review=0;
     run(p->db,"BEGIN IMMEDIATE");
     turn(p,s);
     run(p->db,"COMMIT");
+    if (*p->pending) {
+        if (!p->review&&strchr(p->pending,'?')) reading(p,p->pending,2);
+        generate_reply(p);
+        p->excerpt[0]=p->citation[0]=0;
+    }
     return 1;
 }
 int main(int argc,char **argv) {
@@ -193,7 +303,14 @@ int main(int argc,char **argv) {
     if (argc>1 && !strcmp(argv[1],"--help")) {help();return 0;}
     if (argc>1 && !strcmp(argv[1],"--bench")) return benchmark();
     if (argc>1 && !strcmp(argv[1],"--device")) {device();return 0;}
-    if (argc>1 && !strcmp(argv[1],"--temporary")) {p.temporary=1;i++;}
+    while (i<argc) {
+        if (!strcmp(argv[i],"--temporary")) p.temporary=1;
+        else if (!strcmp(argv[i],"--core")) p.core=1;
+        else if (!strcmp(argv[i],"--evolved")) select_architecture(1);
+        else break;
+        i++;
+    }
+    atexit(stop_generator);
     char line[LINE]={0};
     if (i<argc && !strncmp(argv[i],"--",2)) {help();return 2;}
     initialize(&p);
@@ -205,9 +322,10 @@ int main(int argc,char **argv) {
         }
         process(&p,line);
     } else {
-        int tty=isatty(0);
+        int tty=p.tty=isatty(0);
         if (tty) {
             printf("Pulse %s · %s · /help for commands · /quit to exit\n",TERM_VERSION,p.temporary?"temporary":"offline terminal");
+            puts(generation_available(&p)?"Local GGUF ready for open questions. /model for details.":"Offline core ready.");
             plan(&p,"/next");
         }
         while (1) {

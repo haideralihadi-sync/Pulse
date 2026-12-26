@@ -14,6 +14,9 @@ with tempfile.TemporaryDirectory() as td:
     t = Path(td).resolve()
     env = dict(os.environ, HOME=td, PULSE_HOME=str(t/'state'), PULSE_ARCHIVE=str(t/'archive.db'))
 
+    env.pop('PULSE_LLAMA_SERVER',None)
+    env.pop('PULSE_GGUF',None)
+
     def chat(*lines, temporary=False):
         result = subprocess.run([binary]+(['--temporary'] if temporary else []),
                                 input='\n'.join(lines)+'\n', capture_output=True,
@@ -22,7 +25,33 @@ with tempfile.TemporaryDirectory() as td:
         return result.stdout
 
     assert 'temporary' in chat('/status', temporary=True)
+    assert 'core only' in chat('/model',temporary=True)
+    assert 'No local GGUF' in chat('/generate Write a short note',temporary=True)
+    assert 'Active reader · evolved' in chat('/reader evolved','/learning',temporary=True)
+    assert 'opened in 1998' in chat('/reader evolved',
+        '/read When did the library open? | The library opened in 1998. It has a green roof.',temporary=True)
+    assert 'contradiction' in chat('Pip can run.', 'Pip cannot run.', '/reflect',temporary=True)
+    assert 'Next · work' in chat('/goal work','/reflect',temporary=True)
     assert not (t/'state').exists()
+    chat(*(['Blue sky opens.', 'Red sky closes.']*5))
+    out=chat('/learning','/predict Red sky','/predict Blue sky')
+    assert '10 turns' in out and 'order 2' in out and 'closes' in out and 'opens' in out,out
+    assert '0 turns' in chat('/learning',temporary=True)
+    assert 'No learned' in chat('/predict Red sky',temporary=True)
+    assert 'Skipped' in chat('My password is forbiddenword.')
+    assert 'Skipped' in chat('/generate Do not remember privateword.')
+    assert 'Skipped' in chat('Don’t remember privateword.')
+    assert '10 turns' in chat('/forget 9000', 'forget nonexistent', '/learning')
+    assert '0 turns' in chat('A bird can fly.', '/forget 1', '/learning', temporary=True)
+    assert '0 turns' in chat('/forget-patterns','/learning')
+    assert 'correction' in chat('What is the beacon color?','/correct copper')
+    assert 'copper' in chat('What is the beacon color?')
+    assert 'copper' not in chat('/corrections',temporary=True)
+    assert 'removed' in chat('/forget-correction 1')
+    assert 'copper' not in chat('/corrections')
+    assert 'Ask a question first' in chat('Name a city?', '/new', '/correct City')
+    with sqlite3.connect(t/'state/memory.db') as db:
+        assert not db.execute("SELECT 1 FROM transition WHERE word IN ('forbiddenword','privateword')").fetchone()
     out = chat('Pip is a robin. A robin is a bird. A bird can fly.',
                'Can Pip fly?', 'Why?', 'What can it do?', '/focus')
     assert out.count('Inferred from your examples')==2 and '#3  bird can fly' in out, out

@@ -27,6 +27,7 @@ jobs:
         run: |
           make terminal-check
           python -B tests/colab.py
+          python -B tests/generation.py build/pulse-terminal
           build/pulse-terminal --bench
       - name: Check study download retries and verification offline
         run: python -B tests/fetch_data.py

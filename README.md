@@ -1,13 +1,13 @@
-![Pulse 2](docs/assets/pulse.svg)
+![Pulse 3](docs/assets/pulse.svg)
 
-# Pulse 2.5.0 · Native terminal assistant
+# Pulse 3.0.0 · Native terminal assistant
 
 [![Tests](https://github.com/haideralihadi-sync/Pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/haideralihadi-sync/Pulse/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/code-MIT-176448)](LICENSE)
 
-Pulse learns from examples on your computer. Give it a few facts, ask how it arrived at an answer, or teach it a sound or bit pattern. It can propose a hypothesis, ask for a missing observation and pick the next step in a goal. The terminal program runs offline with native C and SQLite. It never needs a browser or a service account.
+Pulse learns from examples on your computer. It can generate original replies with an optional local GGUF, review a draft, learn corrections and search for changes to its own reader architecture. Give it a few facts, ask how it arrived at an answer, or teach it a sound or bit pattern. It can propose a hypothesis, ask for a missing observation and pick the next step in a goal. The terminal program runs offline with native C and SQLite. It never needs a browser or a service account.
 
-[Terminal manual](docs/TERMINAL.md) · [Reader and Colab training](docs/READER.md) · [Design and brain research](docs/BRAIN.md) · [Architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Pulse 3 guide](docs/PULSE-3.md) · [Terminal manual](docs/TERMINAL.md) · [Reader and Colab training](docs/READER.md) · [Design and brain research](docs/BRAIN.md) · [Architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## Install
 
@@ -37,6 +37,19 @@ Can Pip fly?
 
 The second answer uses the direct exception. Change the facts with `/facts` and `/forget ID`. Use `/help` for all commands. For the optional Quran pack, run `make data && make terminal-study` once and ask `/quran 2:153`. Study data has [separate terms](NOTICE.md).
 
+## Talk and learn offline
+
+```text
+/model
+I am building a solar garden.
+Suggest one practical experiment for my project.
+/solve How could I measure whether it works?
+/why
+/learning
+```
+
+Open-ended replies need a local text GGUF and a compatible llama.cpp runtime. Pulse recognizes the standard macOS Ollama installation with a local Llama 3.2 model. It never pulls a model. Run `pulse --core` to use only the compact native features. See the [setup, privacy controls and benchmarks](docs/PULSE-3.md) before enabling a custom executable.
+
 ## Compare several statements
 
 Use `/think` to check a chain of comparisons without adding facts to memory. In the same session, ask `/why` to inspect the supporting statements.
@@ -50,7 +63,7 @@ Pulse identifies Mira and shows the two comparisons that establish the answer. W
 
 ## Read a passage offline
 
-Pulse 2.5 includes a 17,952-byte reader with five specialist heads, a verifier and a learned word table. Try a question and a passage in one turn.
+Pulse 3 keeps the 17,952-byte base reader with five specialist heads, a verifier and a learned word table. Try a question and a passage in one turn.
 
 ```sh
 pulse --temporary '/read When did the library open? | The library opened in 1998. It has a green roof.'
@@ -60,9 +73,11 @@ For a separate public index, run `make terminal-reader` once and try `pulse '/wi
 
 ## Improve the reader
 
+Pulse 3 can grow and train new verifier layers. Run `make evolve` with cached training inputs and NumPy. The shipped experiment added two layers. It improved selection accuracy but lost nine correct decisions on the broader development set, so it is available with `pulse --evolved`. [Read the experiment and limitations](docs/PULSE-3.md).
+
 The [architecture review](docs/ARCHITECTURE-2.5.md) explains what we learned from open-weight models. During training, Pulse finds its own errors against labeled examples, tries updates and retains the checkpoint that passes a separate evaluation. The training loop improved correct sentence selections or rejections from 61.55% to 63.99% on SQuAD 2.0 development questions with the original passage supplied. Follow the [training guide](docs/READER.md) to run `make improve-reader` with NumPy. It writes a local candidate without changing your installation.
 
-Pulse uses a limited grammar, explicit connections and small classifiers. It can be wrong. It has no general language model and makes no human-level performance claim. Local memory is unencrypted. Avoid private secrets. The optional, independently installed research worker has its own [controls](docs/BACKGROUND.md).
+The standalone core uses a limited grammar, explicit connections and small classifiers. Generated answers can contain mistakes. The external generator weights stay fixed. Local memory is unencrypted. Avoid private secrets. The optional, independently installed research worker has its own [controls](docs/BACKGROUND.md).
 
 ## Earlier browser and embedded tools
 

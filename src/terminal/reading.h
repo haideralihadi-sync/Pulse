@@ -1,6 +1,10 @@
 #ifndef PULSE_READING_H
 #define PULSE_READING_H
 #define READ_DIM 64
+#define READ_SIGNALS 16
+#define READ_VOCAB 32
+int read_vocabulary(const char *q,char words[READ_VOCAB][40]);
+void read_signals(const char *question,const char *body,float *x);
 #define READ_MAX 48
 #define READ_WORDS 24
 #define READ_TOKEN 40

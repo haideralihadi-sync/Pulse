@@ -158,7 +158,7 @@ sense-arm: | build
 train-route:
 	node tools/train_route.cjs
 
-TERMINAL_SRC = src/terminal/main.c src/terminal/reason.c src/terminal/compare.c src/terminal/plan.c src/terminal/inspect.c src/terminal/knowledge.c src/terminal/features.c src/terminal/selector.c src/terminal/reader.c src/sense.c src/device.c src/chat.c
+TERMINAL_SRC = src/terminal/main.c src/terminal/generate.c src/terminal/adapt.c src/terminal/reason.c src/terminal/compare.c src/terminal/plan.c src/terminal/inspect.c src/terminal/knowledge.c src/terminal/features.c src/terminal/selector.c src/terminal/reader.c src/sense.c src/device.c src/chat.c
 TERMINAL_LIBS = -lsqlite3 -lm
 ifeq ($(shell uname -s),Darwin)
 TERMINAL_LIBS += -framework CoreFoundation -framework CoreGraphics -framework ImageIO
@@ -167,7 +167,7 @@ endif
 terminal: build/pulse-terminal
 build/route.h: tools/route_header.py models/Route.bin web/route.js | build
 	$(PYTHON) tools/route_header.py
-build/reader_weights.h: tools/reader_header.py tools/train_reader.py models/Reader.bin models/Reader.json | build
+build/reader_weights.h: models/Architecture.json tools/architecture.py tools/reader_header.py tools/train_reader.py models/Reader.bin models/Reader.json | build
 	$(PYTHON) -B tools/reader_header.py
 build/pulse-terminal: $(TERMINAL_SRC) src/terminal/pulse.h src/terminal/reading.h include/pulse_sense.h include/pulse_chat.h build/route.h build/reader_weights.h | build
 	$(CC) $(FLAGS) $(CFLAGS) -Ibuild $(TERMINAL_SRC) $(TERMINAL_LIBS) -o $@
@@ -185,12 +185,22 @@ improve-reader:
 	$(PYTHON) -B tools/train_reader.py --resume
 	$(PYTHON) -B tools/evaluate_reader.py --model build/improve
 evaluate-reader: build/reader_weights.h
+	$(PYTHON) -B tools/evaluate_reader.py --base
 	$(PYTHON) -B tools/evaluate_reader.py
+
+.PHONY: evolve
+evolve: build/route.h
+	$(PYTHON) -B tools/evolve.py
+	$(PYTHON) -B tools/evaluate_reader.py --offline --model build/evolved
+	$(PYTHON) -B tools/reader_header.py --model build/evolved --output build/evolved/reader_weights.h
+	$(CC) $(FLAGS) $(CFLAGS) -Ibuild/evolved -Ibuild $(TERMINAL_SRC) $(TERMINAL_LIBS) -o build/evolved/pulse
+	$(PYTHON) tests/terminal.py build/evolved/pulse
 install: terminal
 	$(PYTHON) tools/install_terminal.py
 
 .PHONY: terminal-check
 terminal-check: terminal-test
 	$(PYTHON) -B tests/reader.py
+	$(PYTHON) -B tests/evolution.py
 	$(CC) $(FLAGS) -Ibuild -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer $(TERMINAL_SRC) $(TERMINAL_LIBS) -o build/terminal-sanitized
 	$(PYTHON) tests/terminal.py build/terminal-sanitized

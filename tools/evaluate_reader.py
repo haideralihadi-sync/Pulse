@@ -10,7 +10,7 @@ from train_reader import ROOT, dataset
 from reader_header import emit
 
 
-def evaluate(folder):
+def evaluate(folder, offline=False, original=False):
     metrics = dict(questions=0, answerable=0, model_top1=0, returned=0,
                    supported=0, unanswerable_rejected=0)
     with tempfile.TemporaryDirectory() as tmp:
@@ -20,12 +20,15 @@ def evaluate(folder):
                         '-dynamiclib' if sys.platform == 'darwin' else '-shared',
                         str(ROOT/'src/terminal/features.c'), str(ROOT/'src/terminal/selector.c'),
                         '-lm', '-o', str(lib)], check=True)
-        select = ct.CDLL(str(lib)).select_sentence
+        binary = ct.CDLL(str(lib))
+        evolved = (folder/'Architecture.json').exists() and not original
+        binary.select_architecture(int(evolved))
+        select = binary.select_sentence
         select.argtypes = [ct.c_char_p, ct.c_char_p, ct.POINTER(ct.c_int),
                            ct.POINTER(ct.c_int), ct.POINTER(ct.c_float), ct.c_int]
         select.restype = ct.c_int
         start, end, value = ct.c_int(), ct.c_int(), ct.c_float()
-        for article in dataset('dev'):
+        for article in dataset('dev',offline=offline):
             for paragraph in article['paragraphs']:
                 text = paragraph['context']
                 body = text.encode()
@@ -45,7 +48,8 @@ def evaluate(folder):
                     metrics['supported'] += correct and keep
                     metrics['unanswerable_rejected'] += not item['answers'] and not keep
     print(json.dumps(metrics, indent=2))
-    expected = json.loads((folder/'Reader.json').read_text())['dev']
+    report = 'Architecture.json' if evolved else 'Reader.json'
+    expected = json.loads((folder/report).read_text())['dev']
     if any(expected[key] != val for key,val in metrics.items()):
         raise SystemExit('The compiled reader differs from its evaluation report.')
 
@@ -53,4 +57,7 @@ def evaluate(folder):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--model', type=Path, default=ROOT/'models')
-    evaluate(parser.parse_args().model)
+    parser.add_argument('--offline', action='store_true')
+    parser.add_argument('--base',action='store_true')
+    args = parser.parse_args()
+    evaluate(args.model,args.offline,args.base)

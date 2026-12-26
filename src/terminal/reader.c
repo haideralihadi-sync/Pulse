@@ -68,6 +68,12 @@ static int search_book(pulse *p,const char *question,int automatic) {
     sqlite3_finalize(stmt);
     sqlite3_close(db);
     if (!*excerpt) return 0;
+    if (automatic==2) {
+        if (strlen(excerpt)>=sizeof p->excerpt) return 0;
+        strcpy(p->excerpt,excerpt);
+        snprintf(p->citation,sizeof p->citation,"Wikipedia via SQuAD · %s · paragraph %d",title,paragraph);
+        return 1;
+    }
     printf("Related excerpt · Wikipedia via SQuAD 2.0 · ");clean_print(title);
     printf(" · paragraph %d\n",paragraph);
     clean_print(excerpt);puts("");
@@ -76,7 +82,7 @@ static int search_book(pulse *p,const char *question,int automatic) {
 }
 
 int reading(pulse *p,char *line,int automatic) {
-    if (automatic) return strchr(line,'?')&&search_book(p,line,1);
+    if (automatic) return strchr(line,'?')&&search_book(p,line,automatic);
     if (!strncmp(line,"/read ",6)) return read_passage(p,line+6);
     if (!strncmp(line,"/wiki ",6)) {
         if (!search_book(p,line+6,0))

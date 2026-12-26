@@ -14,7 +14,9 @@ Pulse welcomes small, testable improvements. Use the bug form for failures and t
 
 | Area | Command |
 | --- | --- |
-| Pulse 2 terminal | `make terminal-check` with SQLite 3.38+ and Python 3.9+ |
+| Pulse 3 terminal | `make terminal-check` with SQLite 3.38+ and Python 3.9+ |
+| Local generation transport and cleanup | `python3 -B tests/generation.py build/pulse-terminal` with Unix sockets available |
+| Candidate architecture search | [Local experiment](docs/PULSE-3.md) using `make evolve` and cached public data |
 | Colab client fixtures without Google access | `python3 -B tests/colab.py` |
 | Compiled reader evaluation with the verified Stanford dev set | `make evaluate-reader` |
 | Training fixtures and supervised improvement | With [NumPy installed](docs/READER.md), run `python3 -B tests/reader.py` and `make improve-reader` |

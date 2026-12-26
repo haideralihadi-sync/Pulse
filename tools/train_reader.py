@@ -24,11 +24,13 @@ SLOTS = 256
 ENTRY = struct.Struct("<12sf")
 
 
-def dataset(split):
+def dataset(split, offline=False):
     DATA.mkdir(parents=True, exist_ok=True)
     path = DATA / f'{split}-v2.0.json'
     if path.exists():
         body = path.read_bytes()
+    elif offline:
+        raise FileNotFoundError(f"Missing cached SQuAD input {path}. No network used.")
     else:
         with urllib.request.urlopen('https://rajpurkar.github.io/SQuAD-explorer/dataset/' + path.name,
                                     timeout=120) as response:
@@ -55,6 +57,12 @@ def extractor(folder):
                     str(ROOT / 'src/terminal/features.c'), '-o', str(out)], check=True)
     lib = ct.CDLL(str(out))
     fn = lib.read_features
+    fn.vocabulary = lib.read_vocabulary
+    fn.vocabulary.argtypes = [ct.c_char_p, ct.POINTER(ct.c_char * 40)]
+    fn.vocabulary.restype = ct.c_int
+    fn.signals = lib.read_signals
+    fn.signals.argtypes = [ct.c_char_p, ct.c_char_p, ct.POINTER(ct.c_float)]
+    fn.signals.restype = None
     fn.terms = lib.read_terms
     fn.terms.argtypes = [ct.c_char_p, ct.POINTER(ct.c_char * 40)]
     fn.terms.restype = ct.c_int
