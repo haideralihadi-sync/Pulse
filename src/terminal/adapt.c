@@ -49,18 +49,21 @@ static int token(const char **cursor,char word[WORD]) {
     return 1;
 }
 
-static sqlite3_int64 fingerprint(char prev[][WORD],int depth) {
+typedef struct {char text[WORD];} context_word;
+
+static sqlite3_int64 fingerprint(const context_word *prev,int depth) {
     uint64_t key=(uint64_t)depth;
     for (int i=0;i<depth;i++) {
-        for (const unsigned char *c=(const unsigned char *)prev[i];*c;c++) key=key*16777619u ^ *c;
+        for (const unsigned char *c=(const unsigned char *)prev[i].text;*c;c++) key=key*16777619u ^ *c;
         key*=16777619u;
     }
     return (sqlite3_int64)(key&INT64_MAX);
 }
 
-static void shift(char prev[][WORD],const char *word) {
-    memmove(prev[1],prev[0],(ORDERS-1)*WORD);
-    strcpy(prev[0],word);
+static void shift(context_word *prev,const char *word) {
+    /* Keep each copy inside one word, including under fortified libc. */
+    for (int i=ORDERS-1;i>0;i--) prev[i]=prev[i-1];
+    strcpy(prev[0].text,word);
 }
 
 static int lookup(sqlite3_stmt *q,sqlite3_int64 key,char *out) {
@@ -80,7 +83,8 @@ static sqlite3_stmt *predictor(pulse *p) {
 
 void adapt_turn(pulse *p,const char *text) {
     profile s=load_profile(p);
-    char previous[ORDERS][WORD]={{0}},word[WORD],guess[WORD];
+    context_word previous[ORDERS]={0};
+    char word[WORD],guess[WORD];
     sqlite3_stmt *read=predictor(p);
     sqlite3_stmt *add=query(p->db,"INSERT INTO transition VALUES(?,?,1,?) ON CONFLICT(ctx,word) "
         "DO UPDATE SET n=min(n+1,255),tick=excluded.tick",NULL,NULL,NULL);
@@ -125,7 +129,8 @@ void adapt_turn(pulse *p,const char *text) {
 
 static void complete_word(pulse *p,const char *text) {
     profile s=load_profile(p);
-    char prev[ORDERS][WORD]={{0}},word[WORD],out[WORD]="";
+    context_word prev[ORDERS]={0};
+    char word[WORD],out[WORD]="";
     int seen=0,n=0;
     while (token(&text,word)) {shift(prev,word);seen++;}
     sqlite3_stmt *q=predictor(p);

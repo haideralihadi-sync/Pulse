@@ -36,6 +36,9 @@ with tempfile.TemporaryDirectory() as td:
     chat(*(['Blue sky opens.', 'Red sky closes.']*5))
     out=chat('/learning','/predict Red sky','/predict Blue sky')
     assert '10 turns' in out and 'order 2' in out and 'closes' in out and 'opens' in out,out
+    out=chat(*(['Red sky still opens.', 'Blue sky still closes.']*10),
+             '/learning','/predict Red sky still','/predict Blue sky still',temporary=True)
+    assert 'order 3' in out and 'opens · seen 10' in out and 'closes · seen 10' in out,out
     assert '0 turns' in chat('/learning',temporary=True)
     assert 'No learned' in chat('/predict Red sky',temporary=True)
     assert 'Skipped' in chat('My password is forbiddenword.')
