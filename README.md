@@ -1,13 +1,13 @@
 ![Pulse 3](docs/assets/pulse.svg)
 
-# Pulse 3.0.0 · Native terminal assistant
+# Pulse 3.1.0 · Native terminal assistant
 
 [![Tests](https://github.com/haideralihadi-sync/Pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/haideralihadi-sync/Pulse/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/code-MIT-176448)](LICENSE)
 
-Pulse learns from examples on your computer. It can generate original replies with an optional local GGUF, review a draft, learn corrections and search for changes to its own reader architecture. Give it a few facts, ask how it arrived at an answer, or teach it a sound or bit pattern. It can propose a hypothesis, ask for a missing observation and pick the next step in a goal. The terminal program runs offline with native C and SQLite. It never needs a browser or a service account.
+Pulse is an offline terminal assistant with its own 49,860-byte character language model. It learns local word patterns and updates neural weights as you chat. It can select evidence from a passage, trace an inference, remember a correction or propose a new hidden layer. Its language model is experimental. It cannot reliably answer general questions from its weights.
 
-[Pulse 3 guide](docs/PULSE-3.md) · [Terminal manual](docs/TERMINAL.md) · [Reader and Colab training](docs/READER.md) · [Design and brain research](docs/BRAIN.md) · [Architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Native language model](docs/PULSE-LM.md) · [Reader architecture search](docs/PULSE-3.md) · [Terminal manual](docs/TERMINAL.md) · [Reader and Colab training](docs/READER.md) · [Design and brain research](docs/BRAIN.md) · [Architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## Install
 
@@ -43,12 +43,12 @@ The second answer uses the direct exception. Change the facts with `/facts` and 
 /model
 I am building a solar garden.
 Suggest one practical experiment for my project.
-/solve How could I measure whether it works?
+/solve What is 15% of 240?
 /why
 /learning
 ```
 
-Open-ended replies need a local text GGUF and a compatible llama.cpp runtime. Pulse recognizes the standard macOS Ollama installation with a local Llama 3.2 model. It never pulls a model. Run `pulse --core` to use only the compact native features. See the [setup, privacy controls and benchmarks](docs/PULSE-3.md) before enabling a custom executable.
+Try `/lm` to inspect the neural model or `/score TEXT` to measure the average surprise of a phrase. `/generate TEXT` samples experimental text with spelling constraints. `/complete TEXT` shows raw character generation. The native binary contains the trained parameters. It needs no external model, runtime service or network. See [training, evaluation and privacy](docs/PULSE-LM.md).
 
 ## Compare several statements
 
@@ -77,7 +77,7 @@ Pulse 3 can grow and train new verifier layers. Run `make evolve` with cached tr
 
 The [architecture review](docs/ARCHITECTURE-2.5.md) explains what we learned from open-weight models. During training, Pulse finds its own errors against labeled examples, tries updates and retains the checkpoint that passes a separate evaluation. The training loop improved correct sentence selections or rejections from 61.55% to 63.99% on SQuAD 2.0 development questions with the original passage supplied. Follow the [training guide](docs/READER.md) to run `make improve-reader` with NumPy. It writes a local candidate without changing your installation.
 
-The standalone core uses a limited grammar, explicit connections and small classifiers. Generated answers can contain mistakes. The external generator weights stay fixed. Local memory is unencrypted. Avoid private secrets. The optional, independently installed research worker has its own [controls](docs/BACKGROUND.md).
+The reader, rules and language model solve different tasks. Generated text can contain errors. Local memory is unencrypted. Use `pulse --temporary` for an isolated session. The optional, independently installed research worker has its own [controls](docs/BACKGROUND.md).
 
 ## Earlier browser and embedded tools
 

@@ -1,0 +1,162 @@
+{
+  "seed": 7601,
+  "device": "cpu",
+  "torch": "2.14.1+cpu",
+  "sources": {
+    "fineweb": [
+      272,
+      15,
+      13
+    ],
+    "finemath": [
+      258,
+      14,
+      11
+    ],
+    "arxiv": [
+      272,
+      14,
+      13
+    ],
+    "cascade": [
+      260,
+      14,
+      12
+    ],
+    "kimi": [
+      253,
+      14,
+      12
+    ],
+    "openo1": [
+      274,
+      12,
+      6
+    ],
+    "hermes": [
+      255,
+      11,
+      13
+    ],
+    "ultra": [
+      263,
+      19,
+      12
+    ],
+    "nemotron": [
+      269,
+      8,
+      8
+    ],
+    "ccmath": [
+      259,
+      13,
+      11
+    ],
+    "dolma": [
+      271,
+      12,
+      16
+    ],
+    "essential": [
+      281,
+      4,
+      14
+    ]
+  },
+  "corpus_sha256": "1a3527270ec30fdd70507bd2f4f84d7c33025e2e27c573f6d38b137fc9af6d39",
+  "parameters": 49824,
+  "initial": {
+    "bpc": 6.58085,
+    "accuracy": 0.00786,
+    "characters": 251088
+  },
+  "epochs": [
+    {
+      "train": {
+        "bpc": 3.14271,
+        "accuracy": 0.4081,
+        "characters": 5395840
+      },
+      "validation": {
+        "bpc": 2.73377,
+        "accuracy": 0.47897,
+        "characters": 251088
+      }
+    },
+    {
+      "train": {
+        "bpc": 2.65377,
+        "accuracy": 0.4925,
+        "characters": 5395840
+      },
+      "validation": {
+        "bpc": 2.60773,
+        "accuracy": 0.50108,
+        "characters": 251088
+      }
+    },
+    {
+      "train": {
+        "bpc": 2.56389,
+        "accuracy": 0.50882,
+        "characters": 5395840
+      },
+      "validation": {
+        "bpc": 2.53997,
+        "accuracy": 0.51404,
+        "characters": 251088
+      }
+    },
+    {
+      "train": {
+        "bpc": 2.51558,
+        "accuracy": 0.51701,
+        "characters": 5395840
+      },
+      "validation": {
+        "bpc": 2.50896,
+        "accuracy": 0.51889,
+        "characters": 251088
+      }
+    },
+    {
+      "train": {
+        "bpc": 2.48404,
+        "accuracy": 0.52234,
+        "characters": 5395840
+      },
+      "validation": {
+        "bpc": 2.48105,
+        "accuracy": 0.52398,
+        "characters": 251088
+      }
+    },
+    {
+      "train": {
+        "bpc": 2.4619,
+        "accuracy": 0.52613,
+        "characters": 5395840
+      },
+      "validation": {
+        "bpc": 2.46744,
+        "accuracy": 0.52519,
+        "characters": 251088
+      }
+    }
+  ],
+  "chosen": 6,
+  "validation_quantized": {
+    "bpc": 2.47032,
+    "accuracy": 0.52556,
+    "characters": 251088
+  },
+  "unigram_bpc": 4.85048,
+  "test": {
+    "bpc": 2.56866,
+    "accuracy": 0.51187,
+    "characters": 229600
+  },
+  "probe": 0.9508992433547974,
+  "sha256": "91c2489403838627631dba8689c1fbf7972013cf737eda0fac97694d80387b93"
+}

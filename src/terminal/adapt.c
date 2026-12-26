@@ -1,6 +1,6 @@
 /* Personal, variable-order predictor. Score predictions before observing their
    labels. Contexts are fingerprints, never text used as instructions. */
-#include "pulse.h"
+#include "gru.h"
 #include "reading.h"
 
 #define ORDERS 3
@@ -141,6 +141,7 @@ static void complete_word(pulse *p,const char *text) {
 }
 
 void forget_patterns(pulse *p) {
+    lm_forget(p);p->learn[0]=0;
     run(p->db,"DELETE FROM transition;UPDATE learner SET turns=0,attempts=0,one=0,two=0,three=0,depth=1,changes=0");
     p->history[0]=p->last_question[0]=0;
 }
@@ -152,10 +153,10 @@ int adaptation(pulse *p,char *s) {
         if (step(q)==SQLITE_ROW)
             printf("Personal model · %d turns · %d word predictions · %d edges · order %d · %d changes\n",
                    f.turns,f.attempts,sqlite3_column_int(q,0),f.depth,f.changes);
-        finish(q);architecture();return 1;
+        finish(q);lm_command(p,"/lm");architecture();return 1;
     }
     if (!strcmp(s,"/model")) {
-        puts(generation_available(p)?"Local GGUF available · offline Unix socket · no tools":"Offline core only · no local generator selected or available");
+        puts(generation_available(p)?"Pulse GRU · native C · local learning · no external model":"Offline core only · no local generator selected or available");
         architecture();return 1;
     }
     if (!strcmp(s,"/forget-patterns")) {forget_patterns(p);puts("Cleared personal word patterns.");return 1;}
@@ -173,6 +174,7 @@ int adaptation(pulse *p,char *s) {
         sqlite3_stmt *q=query(p->db,"INSERT INTO correction(question,answer) VALUES(?,?) "
             "ON CONFLICT(question) DO UPDATE SET answer=excluded.answer",p->last_question,answer,NULL);
         finish(q);
+        lm_train(p,p->last_question,answer);
         p->history[0]=0;
         puts("I'll use your correction for this question. See /corrections.");return 1;
     }
@@ -184,7 +186,8 @@ int adaptation(pulse *p,char *s) {
     if (!strncmp(s,"/forget-correction ",19)) {
         sqlite3_stmt *q=query(p->db,"DELETE FROM correction WHERE id=?",trim(s+19),NULL,NULL);
         finish(q);
-        puts(sqlite3_changes(p->db)?"Correction removed.":"Unknown correction.");
+        if (sqlite3_changes(p->db)) {lm_forget(p);puts("Correction removed. Reset personal GRU.");}
+        else puts("Unknown correction.");
         p->history[0]=p->last_question[0]=0;return 1;
     }
     return 0;
@@ -203,8 +206,7 @@ int corrected(pulse *p,const char *s) {
 
 void conversation_context(pulse *p,char *out,size_t cap) {
     profile f=load_profile(p);
-    p->brief=f.style<0;
-    strcpy(p->voice,f.style<0?"Keep it under 45 words.":f.style>0?"Include an explanation and an example.":"Aim for under 120 words.");
+    p->brief=f.style;
     *out=0;
     /* Only stable profile fields and facts relevant to this question enter the prompt. */
     char terms[READ_WORDS][READ_TOKEN];

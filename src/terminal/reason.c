@@ -1,4 +1,4 @@
-#include "pulse.h"
+#include "gru.h"
 
 /* Direct observations have a stable source ID. Rehearsing an observation
    increases its review interval, never its independent evidence count. */
@@ -77,10 +77,32 @@ static void trace(pulse *p,node *queue,int index,sqlite3_int64 id) {
     finish(q);
 }
 
+/* Render only edges selected by the proof search. The language model may
+   choose phrasing but cannot add or negate an observation. */
+static void explain_path(pulse *p,node *queue,int leaf,const char *rel,int no,const char *answer) {
+    int path[DEPTH+1],len=0;
+    for (int i=leaf;i>0;i=queue[i].parent) path[len++]=i;
+    if (!len) return;
+    const char *lead[]={"Your notes say that ","This follows because ","The reason is that "};
+    prefix x={0};
+    if (!p->core) {lm_feed(&x,p->last_question);lm_feed(&x,"\nPulse: ");}
+    int k=0;
+    if (!p->core) for (int i=1;i<3;i++) if (lm_loss(x,lead[i])<lm_loss(x,lead[k])) k=i;
+    fputs(lead[k],stdout);
+    for (int j=len-1;j>=0;j--) {
+        int i=path[j];
+        const char *term=queue[i].term;
+        const char *parent=queue[queue[i].parent].term;
+        printf("%s%s is %s %s, ",j==len-1?"":strchr("aeiou",parent[0])?"an ":"a ",parent,
+               strchr("aeiou",term[0])?"an":"a",term);
+    }
+    printf("and %s %s %s %s%s.\n",strchr("aeiou",queue[leaf].term[0])?"an":"a",
+           queue[leaf].term,verb(rel,no),!strcmp(rel,"is")?(strchr("aeiou",answer[0])?"an ":"a "):"",answer);
+}
 static void infer(pulse *p,const char *subject,const char *rel,const char *target) {
     node queue[NODES]={0};
     char answer[TOPIC]="";
-    int count=1,best=DEPTH+1,yes=0,no=0,limit=0,other=0;
+    int count=1,best=DEPTH+1,yes=0,no=0,limit=0,other=0,leaf=0;
     if (!*subject || strlen(subject)>=TOPIC) {puts("Name a subject of up to 79 bytes.");return;}
     strcpy(queue[0].term,subject);
     p->evidence[0]=0;
@@ -99,7 +121,7 @@ static void infer(pulse *p,const char *subject,const char *rel,const char *targe
                 if (*answer && strcasecmp(answer,v)) {other=1;continue;}
                 if (strlen(v)>=TOPIC) {limit=1;continue;}
                 strcpy(answer,v);best=d;
-                if ((pos&&!yes)||(!pos&&!no)) trace(p,queue,i,id);
+                if ((pos&&!yes)||(!pos&&!no)) {trace(p,queue,i,id);leaf=i;}
                 if (pos) yes=1;else no=1;
             }
             if (strcmp(r,"is") || !pos || d>=best) continue;
@@ -124,6 +146,7 @@ static void infer(pulse *p,const char *subject,const char *rel,const char *targe
         p->evidence[0]=0;
     } else if (yes||no) {
         printf("%s %s %s. %s\n",subject,verb(rel,no),answer,best?"Inferred from your examples.":"Direct observation.");
+        if (best&&!p->core) explain_path(p,queue,leaf,rel,no,answer);
     } else if (limit==2) puts("A disputed class blocks this inference. Check /facts.");
     else if (strcmp(rel,"can") || !hypothesis(p,subject,target))
         printf("I lack evidence about %s. Teach a fact or use /search with a topic.\n",subject);
@@ -189,6 +212,33 @@ static int one(pulse *p,char *s) {
     for (unsigned i=0;i<8;i++) if ((at=strstr(s,patterns[i]))!=NULL) {
         *at=0;
         return record(p,resolve(p,s),i<4?"can":"is",trim(at+strlen(patterns[i])),(i==3||i>=6)?1:-1);
+    }
+    return 0;
+}
+
+int explain_relation(pulse *p,const char *s) {
+    if (strlen(s)>=MC_INPUT) return 0;
+    char line[MC_INPUT];
+    for (size_t i=0;i<=strlen(s);i++) line[i]=(char)tolower((unsigned char)s[i]);
+    char *end=strpbrk(line,".?!");if (end) *end=0;
+    char *t=trim(line);
+    if (!strncmp(t,"explain ",8)) t=trim(t+8);
+    if (!strncmp(t,"why ",4)) t=trim(t+4);
+    else if (!p->review) return 0;
+    if (!strncmp(t,"can ",4)) return one(p,t);
+    if (!strncmp(t,"is ",3)) {
+        if (strstr(t+3," a ")||strstr(t+3," an ")) return one(p,t);
+        return 0;
+    }
+    const char *links[]={" can "," is a "," is an "};
+    for (int i=0;i<3;i++) {
+        char *mid=strstr(t,links[i]);
+        if (!mid) continue;
+        *mid=0;
+        char *who=resolve(p,t),*what=trim(mid+strlen(links[i]));
+        if (!*who||!*what) return 0;
+        infer(p,who,i?"is":"can",what);
+        return 1;
     }
     return 0;
 }

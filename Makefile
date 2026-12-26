@@ -158,7 +158,7 @@ sense-arm: | build
 train-route:
 	node tools/train_route.cjs
 
-TERMINAL_SRC = src/terminal/main.c src/terminal/generate.c src/terminal/adapt.c src/terminal/reason.c src/terminal/compare.c src/terminal/plan.c src/terminal/inspect.c src/terminal/knowledge.c src/terminal/features.c src/terminal/selector.c src/terminal/reader.c src/sense.c src/device.c src/chat.c
+TERMINAL_SRC = src/terminal/main.c src/terminal/gru.c src/terminal/generate.c src/terminal/adapt.c src/terminal/reason.c src/terminal/compare.c src/terminal/plan.c src/terminal/inspect.c src/terminal/knowledge.c src/terminal/features.c src/terminal/selector.c src/terminal/reader.c src/sense.c src/device.c src/chat.c
 TERMINAL_LIBS = -lsqlite3 -lm
 ifeq ($(shell uname -s),Darwin)
 TERMINAL_LIBS += -framework CoreFoundation -framework CoreGraphics -framework ImageIO
@@ -169,7 +169,11 @@ build/route.h: tools/route_header.py models/Route.bin web/route.js | build
 	$(PYTHON) tools/route_header.py
 build/reader_weights.h: models/Architecture.json tools/architecture.py tools/reader_header.py tools/train_reader.py models/Reader.bin models/Reader.json | build
 	$(PYTHON) -B tools/reader_header.py
-build/pulse-terminal: $(TERMINAL_SRC) src/terminal/pulse.h src/terminal/reading.h include/pulse_sense.h include/pulse_chat.h build/route.h build/reader_weights.h | build
+build/gru_weights.h: models/PulseGRU.bin models/PulseGRU.json models/PulseWords.txt tools/gru_header.py tools/train_lm.py | build
+	$(PYTHON) -B tools/gru_header.py
+build/gru_words.h: build/gru_weights.h
+	@test -f $@ || $(PYTHON) -B tools/gru_header.py
+build/pulse-terminal: $(TERMINAL_SRC) src/terminal/gru.h build/gru_words.h src/terminal/pulse.h src/terminal/reading.h include/pulse_sense.h include/pulse_chat.h build/route.h build/reader_weights.h | build
 	$(CC) $(FLAGS) $(CFLAGS) -Ibuild $(TERMINAL_SRC) $(TERMINAL_LIBS) -o $@
 terminal-test: terminal
 	$(PYTHON) tests/terminal.py build/pulse-terminal
@@ -189,7 +193,7 @@ evaluate-reader: build/reader_weights.h
 	$(PYTHON) -B tools/evaluate_reader.py
 
 .PHONY: evolve
-evolve: build/route.h
+evolve: build/route.h build/gru_words.h
 	$(PYTHON) -B tools/evolve.py
 	$(PYTHON) -B tools/evaluate_reader.py --offline --model build/evolved
 	$(PYTHON) -B tools/reader_header.py --model build/evolved --output build/evolved/reader_weights.h
@@ -204,3 +208,4 @@ terminal-check: terminal-test
 	$(PYTHON) -B tests/evolution.py
 	$(CC) $(FLAGS) -Ibuild -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer $(TERMINAL_SRC) $(TERMINAL_LIBS) -o build/terminal-sanitized
 	$(PYTHON) tests/terminal.py build/terminal-sanitized
+	$(PYTHON) -B tests/generation.py build/terminal-sanitized

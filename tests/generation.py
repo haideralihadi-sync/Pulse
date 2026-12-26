@@ -1,79 +1,94 @@
-"""Exercise the real native transport using only an invented local worker and prompts."""
+"""Real GRU inference, adaptation, serialization and isolation. No network or credentials."""
 import json
 import os
 from pathlib import Path
+import re
+import sqlite3
 import subprocess
 import sys
 import tempfile
 
-app = Path(sys.argv[1]).resolve()
-worker = r'''
-import json, os, socketserver, sys
-from http.server import BaseHTTPRequestHandler
-from pathlib import Path
-args=sys.argv
-assert '--offline' in args and '--no-ui' in args
-assert 'TEST_UNRELATED_VALUE' not in os.environ
-address=args[args.index('--host')+1]
-assert address.endswith('.sock') and Path(address).parent.stat().st_mode & 0o077 == 0
-audit=Path(__file__).parent/'audit'
+root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root/'tools'))
+from train_lm import verify, split, SIZE
 
-class TestServer(BaseHTTPRequestHandler):
-    def address_string(self):
-        return 'local'
-    def do_POST(self):
-        assert self.path=='/v1/chat/completions'
-        req=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
-        assert req['stream']==False and 'tools' not in req
-        with audit.open('a') as f:
-            print(json.dumps(dict(path=address,request=req)),file=f)
-        output='/forget 1' if 'Test command' in req['messages'][-1]['content'] else 'Generated fixture reply.'
-        body=json.dumps({'choices':[{'message':{'content':output},'finish_reason':'stop'}]}).encode()
-        self.send_response(200)
-        self.send_header('Content-Length',str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+binary=Path(sys.argv[1]).resolve()
+report=json.loads((root/'models/PulseGRU.json').read_text())
+raw=(root/'models/PulseGRU.bin').read_bytes()
+verify(raw,report)
+assert len(raw)==SIZE and len(report['sources'])>=10
+broken=bytearray(raw)
+broken[-1]^=1
+try:
+    verify(broken,report)
+    raise AssertionError('Damaged checkpoint accepted')
+except ValueError:
+    pass
+parts,_=split([('fixture',f'Test document {i}') for i in range(200)])
+assert all(parts) and len(set().union(*parts))==200
 
-socketserver.UnixStreamServer(address,TestServer).serve_forever()
-'''
 with tempfile.TemporaryDirectory() as td:
-    root=Path(td).resolve()
-    server=root/'stub server'
-    server.write_text('#!'+sys.executable+'\n'+worker)
-    server.chmod(0o700)
-    model=root/'fake.gguf'
-    model.write_bytes(b'GGUF-fixture')
-    env=dict(os.environ, HOME=td,PULSE_HOME=str(root/'state'),
-             PULSE_LLAMA_SERVER=str(server),PULSE_GGUF=str(model),TEST_UNRELATED_VALUE='nothing')
-
-    def chat(turns,*flags):
-        r=subprocess.run([app,*flags],env=env,input='\n'.join(turns)+'\n',text=True,
-                         capture_output=True,timeout=25,check=False)
-        assert r.returncode==0,(r.stdout,r.stderr)
+    state=Path(td).resolve()/'profile'
+    env=dict(os.environ,HOME=td,PULSE_HOME=str(state),PULSE_LLAMA_SERVER='/invalid',PULSE_GGUF='/invalid')
+    def chat(*lines,flags=()):
+        r=subprocess.run([binary,*flags],input='\n'.join(lines)+'\n',check=False,timeout=45,
+                         capture_output=True,env=env,text=True)
+        assert not r.returncode and not r.stderr,(r.stdout,r.stderr)
         return r.stdout
-
-    out=chat(['My name is Mira.','Pip is a robin.','/shorter','Write a greeting for Pip.',
-              'Explain that again.','/solve Find one even prime.','/why',
-              'My password is withheld.','/generate Test command','/facts',
-              '/new','/generate Hello','/correct Edited greeting.','/generate Hello'])
-    assert 'One review pass' in out and 'Edited greeting.' in out and '#1  pip is robin' in out,out
-    audit=root/'audit'
-    rows=[json.loads(l) for l in audit.read_text().splitlines()]
-    assert len(rows)==6,len(rows)
-    assert all(not Path(row['path']).parent.exists() for row in rows)
-    calls=[i['request'] for i in rows]
-    assert all(i['max_tokens']==96 for i in calls)
-    assert 'my name = Mira' in calls[0]['messages'][0]['content']
-    assert 'pip is robin' in calls[0]['messages'][0]['content']
-    assert 'Generated fixture reply' in calls[1]['messages'][1]['content']
-    assert 'Draft:' in calls[3]['messages'][1]['content']
-    assert 'withheld' not in audit.read_text()
-    assert 'Previous exchange' not in calls[-1]['messages'][1]['content']
-    assert 'Edited greeting.' in chat(['/generate Hello'])
-    assert 'No local GGUF' in chat(['/generate Hello'],'--core')
-    assert len(audit.read_text().splitlines())==6
-    assert 'Generated fixture reply' in chat(['/generate Hello'],'--temporary')
-    assert 'Mira' not in audit.read_text().splitlines()[-1]
-    model.write_bytes(b'void')
-    assert 'core only' in chat(['/model'])
-    print('Offline generation, privacy, corrections, session reset and worker cleanup passed.')
+    def value(text,pattern):
+        match=re.search(pattern,text)
+        assert match,text
+        return match[1]
+    tmp=['--temporary']
+    before=chat('/lm',flags=tmp)
+    assert not state.exists()
+    assert abs(float(value(before,r'probe ([\d.]+)'))-report['probe'])<.00003,before
+    assert 'no external model' in chat('/model')
+    assert 'disabled' in chat('/generate hello',flags=['--core'])
+    assert 'Experimental text' in chat('/complete The weather',flags=tmp)
+    assert 'Experimental text' in chat('/generate Write a note',flags=tmp)
+    assert '36' in chat('/solve What is 15% of 240?',flags=tmp)
+    proof=chat('A robin is a bird.', 'A bird can fly.', 'Pip is a robin.',
+               'Explain why Pip can fly.', '/why', '/facts',flags=tmp)
+    assert 'pip is a robin, a robin is a bird, and a bird can fly.' in proof and '#4 ' not in proof,proof
+    assert 'No supported answer' in chat('Explain qwpxj', '/why',flags=tmp)
+    assert 'solar garden' in chat('I am building a solar garden.', '/reflect',flags=tmp).splitlines()[-1]
+    assert '3 turns' in chat('My name is Ada.', 'Pip is a finch.', 'Can Pip swim?', '/lm',flags=tmp)
+    assert '0 turns' in chat('/generate Do not remember private.', 'My password is hidden.', '/lm')
+    assert before==chat('/lm')
+    phrase='The saffron shuttle circles the violet valley.'
+    def score(s=phrase):
+        return float(value(chat('/score '+s),r'character ([\d.]+)'))
+    unrelated='Where will the weather be sunny tomorrow?'
+    general=score(unrelated)
+    initial=score()
+    chat(phrase)
+    changed=chat('/lm')
+    assert '1 turns' in changed and score()<initial,changed
+    assert chat('/lm',flags=tmp)==before
+    assert chat('/lm')==changed
+    chat(*([phrase]*15))
+    final=score()
+    summary=chat('/lm')
+    print(summary,'Repeated example bits/character',initial,'->',final)
+    assert final<initial*.85
+    assert score(unrelated)<general+.025
+    assert int(value(summary,r'(\d+) added'))>0,summary
+    assert '16 turns' in summary and '16 turns' in chat('/new','/lm')
+    assert before==chat('/lm',flags=tmp)
+    assert '0 turns' in chat('/forget-patterns','/lm')
+    assert score()==initial
+    chat('What is the beacon color?','/correct copper.')
+    assert '2 turns' in chat('/lm')
+    assert 'copper' in chat('What is the beacon color?')
+    assert 'Related correction' in chat('/solve What was the beacon color?', '/why')
+    assert 'copper' not in chat('/solve What was the beacon number?')
+    assert '0 turns' in chat('/forget-correction 1','/lm')
+    chat('An ordinary example.')
+    with sqlite3.connect(state/'memory.db') as db:
+        blob=db.execute('SELECT params FROM personal_gru').fetchone()[0]
+        assert len(blob)<65536 and b'ordinary example' not in blob
+        db.execute('UPDATE personal_gru SET params=?',(blob[:42],))
+    result=subprocess.run([binary,'/lm'],text=True,capture_output=True,env=env,timeout=5)
+    assert 'Invalid personal GRU' in result.stderr
+    print('Native weight parity, learning, architecture, privacy, rollback and recovery passed.')

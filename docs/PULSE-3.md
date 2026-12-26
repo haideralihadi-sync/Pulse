@@ -1,4 +1,4 @@
-# Pulse 3.0.0 · Offline generation and adaptive models
+# Pulse 3.1.0 · Offline generation and adaptive models
 
 Enter `pulse` and try the following turns in one session.
 
@@ -7,14 +7,15 @@ Enter `pulse` and try the following turns in one session.
 My name is Ada.
 I am building a solar garden.
 Suggest a first experiment for my project in two sentences.
-Explain why that experiment is useful.
+A robin is a bird. A bird can fly. Pip is a robin.
+Explain why Pip can fly.
 /why
 /shorter
-/solve A shop has 3 crates with 9 pears each. It sells 4 pears. How many remain?
+/solve What is 15% of 240?
 /learning
 ```
 
-The program can generate a new answer, draw on earlier statements and review a draft. A model can still omit a requested detail or generate a wrong answer. For verifiable arithmetic, use the built-in calculator. Use `/read` for direct quotations and `/think` for proofs over the supported comparison vocabulary.
+The program can draw on earlier statements and score possible responses. A model can still omit a requested detail or generate a wrong answer. For verifiable arithmetic, use the built-in calculator. Use `/read` for direct quotations and `/think` for proofs over the supported comparison vocabulary.
 
 ## Three separate learning mechanisms
 
@@ -22,31 +23,13 @@ The program can generate a new answer, draw on earlier statements and review a d
 | --- | --- | --- |
 | Personal language model | Word transitions, context length, facts, exact corrections and style preferences | During ordinary conversations |
 | Pulse Reader | Candidate hidden units, activation functions, connections, extra layers, word scores and cutoff | During a local `make evolve` training run |
-| Local text generator | Prompt context and temporary dialogue history | During a conversation. The external GGUF weights remain fixed. |
+| Pulse GRU | Output weights and extra hidden blocks | After eligible messages and explicit corrections |
 
 The reader search is a bounded form of recursive architecture optimization. Its candidates use the previous winner as a parent, so later blocks can learn from earlier hidden states. The search algorithm and its evaluation criteria stay fixed. Pulse does not rewrite its source, start unattended jobs, execute its own outputs or establish open-ended intelligence.
 
-## Generate without a network
+## Native generation in 3.1
 
-The compact native program works on its own. Free-form generation requires a compatible text GGUF and a trusted [llama.cpp server executable](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md). These are separate local resources. On macOS Pulse checks the standard Ollama application path and the locally installed `llama3.2:latest` model manifest. It will never run a pull or use Ollama's cloud service. Check availability with `pulse /model`. The first real request tests whether the worker can start and load the model.
-
-For other installations, supply absolute local paths to a trusted executable and compatible model. Use a server build that supports `--offline`, `--no-ui`, `--cache-ram` and Unix sockets.
-
-```sh
-PULSE_LLAMA_SERVER=/absolute/path/to/llama-server PULSE_GGUF=/absolute/path/to/model.gguf pulse
-```
-
-Open-ended requests such as “Explain how a prism works” use the generator when present. The explicit `/generate` command requests a single pass. `/solve` asks the same model to check and revise a draft once. The review is not an independent source. `/why` describes the route and shows any retrieved excerpt. Check that the excerpt actually supports the answer.
-
-* `pulse --core` disables generation. Calculations, fact inference, exact corrections, the reader, predictions and plans continue to work.
-* `pulse --temporary` uses in-memory storage. It can still load local model weights. It excludes the saved profile, private research archive and public reading index. Combine with `--core` to exclude the model too.
-* `/new` clears the immediate dialogue, evidence, focus and active local worker. Saved learning persists within the selected memory store. `/quit` stops the worker and exits.
-* `/shorter`, `/normal` and `/longer` set a local response preference. The output limit is 96 tokens in short mode and 280 otherwise. Ordinary generated replies may use a bounded copy of the last generated exchange, relevant local facts and profile fields. A direct question can also retrieve one excerpt from the optional offline index. `/solve` skips automatic index lookup.
-* `/reflect` first looks for conflicting facts, then checks active goals and class patterns. If those offer no direction, it can ask about an unresolved memory or suggest an experiment for a saved project. A suggestion carries no authority to perform an action.
-
-The [worker bridge](../src/terminal/generate.c) launches one process on demand with a fresh owner-only directory and a Unix socket. There is no public HTTP port or API key. The executable receives a minimal environment and the model path. Pulse sends prompts only over the local socket and requests no tools. The process is reused for the session. Use trusted binaries and models. These flags do not sandbox a malicious executable. A forced kill or machine crash may prevent orderly cleanup.
-
-The tested Mac executable was about 192 KiB. The tested local Llama 3.2 model file occupied 2,019,377,376 bytes, about 1.88 GiB. Working memory, optional indexes and the inference engine cost extra. The open-source archives contain no third-party GGUF weights.
+The [Pulse language model guide](PULSE-LM.md) covers the new native decoder, its training sources, measurements and limits. The previous server integration has been removed. The calculations, evidence reader and planning features work independently. Use `/solve` to try a supported calculation or local evidence. Use `/generate` to sample experimental text.
 
 ## What a conversation teaches
 
@@ -62,10 +45,10 @@ Red sky closes.
 /predict red sky
 ```
 
-With this sequence, the two-word model wins and distinguishes “opens” from “closes”. `/predict` exposes the learned continuation. Generated prose is never treated as a training example. The predictor is separate from fact recall and the GGUF tokenizer. A statistical association is not evidence for a factual claim.
+With this sequence, the two-word model wins and distinguishes “opens” from “closes”. `/predict` exposes the learned continuation. Generated prose is never treated as a training example. The predictor is separate from fact recall and the neural decoder. A statistical association is not evidence for a factual claim.
 
 * Use `/correct ANSWER` immediately after a question to teach an exact reply, up to 512 bytes. The correction takes priority on a repeated question, ignoring ASCII case. Show these pairs with `/corrections` and remove a pair with `/forget-correction ID`.
-* Use `/memory` and `/facts` to examine profile entries and graph observations. Remove those with `/forget-chat ID` or `/forget ID`. Because word patterns combine many messages, a successful fact or profile deletion also resets all personal word patterns to avoid retaining fragments. You can clear the predictor separately with `/forget-patterns`. Corrections have their own deletion control.
+* Use `/memory` and `/facts` to examine profile entries and graph observations. Remove those with `/forget-chat ID` or `/forget ID`. Because word patterns combine many messages, a successful fact or profile deletion also resets personal neural weights and all personal word patterns to avoid retaining fragments. You can clear the predictor separately with `/forget-patterns`. Deleting a correction resets the personal GRU as well.
 * Standard sessions retain the existing `~/.pulse-v2/memory.db` so earlier installations keep their data. Word fragments, personal facts and correction pairs may be sensitive. A context fingerprint does not anonymize a sequence. Memory is unencrypted. Pulse skips recognized secrets and requests beginning with “don't remember” or “do not remember”. This filter cannot recognize every secret. Shell arguments can be stored by your shell.
 
 ## Architecture experiment

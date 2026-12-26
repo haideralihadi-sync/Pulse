@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.0
+
+- Replace the external model bridge with a [resident character model](docs/PULSE-LM.md) trained from random weights. Keep generated text experimental and use local evidence first.
+- Adjust output weights after eligible messages. Compare new and existing blocks on incoming characters and reset the private learner with `/forget-patterns`.
+- Add `/lm`, `/score` and `/complete`. `/solve` now tries native calculations and evidence. `/generate` uses spelling constraints.
+
 ## 3.0.0
 
 - Generate open-ended replies and review drafts with a separately installed local GGUF. Keep prompts on a private Unix socket and the compact core available with `--core`.

@@ -14,8 +14,6 @@ with tempfile.TemporaryDirectory() as td:
     t = Path(td).resolve()
     env = dict(os.environ, HOME=td, PULSE_HOME=str(t/'state'), PULSE_ARCHIVE=str(t/'archive.db'))
 
-    env.pop('PULSE_LLAMA_SERVER',None)
-    env.pop('PULSE_GGUF',None)
 
     def chat(*lines, temporary=False):
         result = subprocess.run([binary]+(['--temporary'] if temporary else []),
@@ -25,8 +23,8 @@ with tempfile.TemporaryDirectory() as td:
         return result.stdout
 
     assert 'temporary' in chat('/status', temporary=True)
-    assert 'core only' in chat('/model',temporary=True)
-    assert 'No local GGUF' in chat('/generate Write a short note',temporary=True)
+    assert 'Pulse GRU' in chat('/model',temporary=True)
+    assert 'Experimental text' in chat('/generate Write a short note',temporary=True)
     assert 'Active reader · evolved' in chat('/reader evolved','/learning',temporary=True)
     assert 'opened in 1998' in chat('/reader evolved',
         '/read When did the library open? | The library opened in 1998. It has a green roof.',temporary=True)

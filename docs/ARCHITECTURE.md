@@ -8,7 +8,9 @@ flowchart LR
   Dispatch --> Graph[Observations and evidence paths]
   Dispatch --> Personal[Variable-order predictor and corrections]
   Personal --> Store
-  Dispatch --> Generate[Optional local GGUF over Unix socket]
+  Dispatch --> Generate[Pulse character GRU]
+  Generate --> Adapt[Train decoder and test residual blocks]
+  Adapt --> Store
   Reader --> Generate
   Dispatch --> Compare[Temporary order graph and proofs]
   Dispatch --> Reader[Shared ranker and selected specialist]

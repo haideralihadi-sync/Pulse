@@ -66,7 +66,7 @@ def run(client, session, code):
         raise RuntimeError('Colab execution failed or produced truncated output. No model imported.')
 
 
-def transfer(connection, path, data=None):
+def transfer(connection, path, data=None, *, max_bytes=SIZE):
     import requests
     url = connection['url'].rstrip('/')
     parsed = urlparse(url)
@@ -85,8 +85,8 @@ def transfer(connection, path, data=None):
         if response.status_code not in (200, 201, 204):
             raise RuntimeError(f'Colab transfer failed ({response.status_code})')
         if data is None:
-            body = response.raw.read(SIZE+1, decode_content=True)
-            if len(body)>SIZE:
+            body = response.raw.read(max_bytes+1, decode_content=True)
+            if len(body)>max_bytes:
                 raise ValueError('Unexpected output length')
             return body
 
