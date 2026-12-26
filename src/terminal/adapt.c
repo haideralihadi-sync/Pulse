@@ -1,6 +1,7 @@
 /* Personal, variable-order predictor. Score predictions before observing their
    labels. Contexts are fingerprints, never text used as instructions. */
 #include "gru.h"
+#include "v4.h"
 #include "reading.h"
 
 #define ORDERS 3
@@ -36,7 +37,7 @@ static profile load_profile(pulse *p) {
     return s;
 }
 
-static int token(const char **cursor,char word[WORD]) {
+static int next_word(const char **cursor,char word[WORD]) {
     const unsigned char *p=(const unsigned char *)*cursor;
     while (*p&&!isalpha(*p)) p++;
     if (!*p) return 0;
@@ -90,7 +91,7 @@ void adapt_turn(pulse *p,const char *text) {
         "DO UPDATE SET n=min(n+1,255),tick=excluded.tick",NULL,NULL,NULL);
     s.turns++;
     int seen=0;
-    while (seen<128&&token(&text,word)) {
+    while (seen<128&&next_word(&text,word)) {
         guess[0]=0;
         for (int i=0;i<ORDERS;i++) {
             if (i<seen) {
@@ -132,7 +133,7 @@ static void complete_word(pulse *p,const char *text) {
     context_word prev[ORDERS]={0};
     char word[WORD],out[WORD]="";
     int seen=0,n=0;
-    while (token(&text,word)) {shift(prev,word);seen++;}
+    while (next_word(&text,word)) {shift(prev,word);seen++;}
     sqlite3_stmt *q=predictor(p);
     for (int d=s.depth;d>0;d--) if (seen>=d&&(n=lookup(q,fingerprint(prev,d),out))) break;
     finish(q);
@@ -141,7 +142,7 @@ static void complete_word(pulse *p,const char *text) {
 }
 
 void forget_patterns(pulse *p) {
-    lm_forget(p);p->learn[0]=0;
+    lm_forget(p);v4_forget(p);p->learn[0]=0;
     run(p->db,"DELETE FROM transition;UPDATE learner SET turns=0,attempts=0,one=0,two=0,three=0,depth=1,changes=0");
     p->history[0]=p->last_question[0]=0;
 }
@@ -153,10 +154,14 @@ int adaptation(pulse *p,char *s) {
         if (step(q)==SQLITE_ROW)
             printf("Personal model · %d turns · %d word predictions · %d edges · order %d · %d changes\n",
                    f.turns,f.attempts,sqlite3_column_int(q,0),f.depth,f.changes);
-        finish(q);lm_command(p,"/lm");architecture();return 1;
+        finish(q);
+        if (!v4_command(p,"/lm")) lm_command(p,"/lm");
+        architecture();return 1;
     }
     if (!strcmp(s,"/model")) {
-        puts(generation_available(p)?"Pulse GRU · native C · local learning · no external model":"Offline core only · no local generator selected or available");
+        puts(p->core?"Offline core only · no local generator selected or available":
+             p->compact?"Pulse GRU · native C · local learning · no external model":
+             "Pulse 4 Transformer · native C · local learning · no external model");
         architecture();return 1;
     }
     if (!strcmp(s,"/forget-patterns")) {forget_patterns(p);puts("Cleared personal word patterns.");return 1;}
@@ -175,7 +180,8 @@ int adaptation(pulse *p,char *s) {
             "ON CONFLICT(question) DO UPDATE SET answer=excluded.answer",p->last_question,answer,NULL);
         finish(q);
         lm_train(p,p->last_question,answer);
-        p->history[0]=0;
+        v4_train(p,p->last_question,answer);
+        p->history[0]=0;p->history_tokens=0;
         puts("I'll use your correction for this question. See /corrections.");return 1;
     }
     if (!strcmp(s,"/corrections")) {
@@ -186,7 +192,7 @@ int adaptation(pulse *p,char *s) {
     if (!strncmp(s,"/forget-correction ",19)) {
         sqlite3_stmt *q=query(p->db,"DELETE FROM correction WHERE id=?",trim(s+19),NULL,NULL);
         finish(q);
-        if (sqlite3_changes(p->db)) {lm_forget(p);puts("Correction removed. Reset personal GRU.");}
+        if (sqlite3_changes(p->db)) {lm_forget(p);v4_forget(p);puts("Correction removed. Reset personal GRU and Transformer.");}
         else puts("Unknown correction.");
         p->history[0]=p->last_question[0]=0;return 1;
     }

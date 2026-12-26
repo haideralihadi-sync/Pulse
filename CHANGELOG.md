@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0
+
+- Add the Pulse Transformer with a byte-level BPE vocabulary, 512-token context and a row-quantized checkpoint. Retain the earlier GRU through `--compact`.
+- Learn a personal output projection from eligible user text and corrections. Compare wider and narrower versions on future tokens and reset them with `/forget-patterns`.
+- Add `/tokens` and `/probe` to inspect encoding and compare native inference with the training export. Keep neural replies separate from verified calculations, corrections and local quotations.
+- Add a bounded Colab training pipeline with checked inputs, local snapshots, validation measurements and optional release after verification. See the [model card](docs/PULSE-4.md).
+
 ## 3.1.0
 
 - Replace the external model bridge with a [resident character model](docs/PULSE-LM.md) trained from random weights. Keep generated text experimental and use local evidence first.

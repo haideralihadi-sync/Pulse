@@ -1,17 +1,20 @@
-# Pulse 3 terminal manual
+# Pulse 4 terminal manual
 
-Build with `make terminal`. Run `./build/pulse-terminal` or install with `make install`. This installs a native executable as `~/.local/bin/pulse` and a checksum receipt next to it. The installer refuses to replace a different executable. The standalone core needs no browser, daemon, GPU or inference service. See the [language model guide](PULSE-LM.md) for native generation, local adaptation and training measurements. The native executable links the system SQLite library, plus ImageIO and CoreGraphics on macOS. A build needs Make, Python 3.9+, SQLite 3.38+ development headers and a C99 compiler. JavaScript and Python runtimes are unnecessary for chat.
+Build with `make terminal`. Run `./build/pulse-terminal` or install with `make install`. This installs a native executable as `~/.local/bin/pulse` and a checksum receipt next to it. The installer refuses to replace a different executable. The standalone core needs no browser, daemon, GPU or inference service. See the [language model guide](PULSE-4.md) for native generation, local adaptation and training measurements. The native executable links the system SQLite library, plus Accelerate, ImageIO and CoreGraphics on macOS. A build needs Make, Python 3.9+, SQLite 3.38+ development headers and a C99 compiler. JavaScript and Python runtimes are unnecessary for chat.
 
 ## Starting and saving
 
 | Invocation | Behavior |
 | --- | --- |
+| `pulse` | Chat with the local Transformer and native tools. |
+| `pulse --compact` | Use the earlier character GRU without loading the Transformer into working memory. |
 | `pulse --core` | Use only native reasoning, reading and learning. |
 | `pulse --evolved` | Select the experimental verifier. |
 | `/model` and `/learning` | Inspect generator availability, adaptive predictor and reader layers. |
 | `/generate REQUEST` and `/solve REQUEST` | Sample an experimental reply or try a grounded response. |
 | `/lm` and `/score TEXT` | Show weight changes or score a phrase without learning it. |
-| `/complete TEXT` | Sample raw characters after the supplied prefix. |
+| `/complete TEXT` | Continue a prefix without dialogue roles. |
+| `/tokens TEXT` and `/probe` | Inspect byte-level token IDs or the shared model's numerical test in V4. |
 | `/reflect` | Check conflicts, goals and questions worth asking. |
 | `/correct ANSWER` and `/corrections` | Save and list exact corrections. Use `/forget-correction ID` to remove a pair. |
 | `/predict WORDS` and `/forget-patterns` | Inspect a continuation or clear word transitions and personal neural parameters. |
@@ -65,7 +68,7 @@ Can it fly?
 
 The first answer follows three observations. The second uses a direct exception. If you then say “Pip can fly”, two direct observations conflict. Pulse will point out that conflict. Check `/facts` and remove the erroneous observation by ID with `/forget 4` if 4 is the one you meant. The next query recomputes the path. The ID numbers depend on your own history.
 
-Use short sentences in the forms “X is a Y”, “X is not a Y”, “X can Z” or “X cannot Z”. Ask “Is X a Y?”, “What can X do?” or “Can X Z?”. Subjects, categories and abilities are limited to 79 bytes each. The graph uses lowercase ASCII matching. Each command line holds at most 2,046 bytes and the original small chat parser accepts 383 bytes. Longer ordinary messages use the GRU path. A period followed by whitespace separates graph statements. Use one kind of statement per turn.
+Use short sentences in the forms “X is a Y”, “X is not a Y”, “X can Z” or “X cannot Z”. Ask “Is X a Y?”, “What can X do?” or “Can X Z?”. Subjects, categories and abilities are limited to 79 bytes each. The graph uses lowercase ASCII matching. Each command line holds at most 2,046 bytes and the original small chat parser accepts 383 bytes. Longer ordinary messages use the active generator. A period followed by whitespace separates graph statements. Use one kind of statement per turn.
 
 - `/focus` shows the current four-subject context. `/new` discards that context without deleting persistent observations.
 - `/why` shows the graph evidence for the last inference. `/facts` lists the most recent 50 direct graph observations.

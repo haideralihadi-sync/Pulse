@@ -15,7 +15,7 @@ def main():
            'What is the capital of France?']
     score=['/score '+x for x in probe]
     sequence=score+[learned]*16+score+['/lm']
-    output=subprocess.run([target,'--temporary'],input='\n'.join(sequence)+'\n',text=True,
+    output=subprocess.run([target,'--compact','--temporary'],input='\n'.join(sequence)+'\n',text=True,
                           check=True,timeout=60,capture_output=True).stdout
     values=[float(v) for v in re.findall(r'Bits per character ([0-9.]+)',output)]
     assert len(values)==len(probe)*2

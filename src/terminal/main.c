@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "gru.h"
+#include "v4.h"
 #include <unistd.h>
 #include <sys/stat.h>
 #include <errno.h>
@@ -54,7 +55,9 @@ static void initialize(pulse *p) {
     }
     if (sqlite3_libversion_number()<3038000) {fputs("SQLite 3.38 or later required.\n",stderr);exit(1);}
     if (sqlite3_open_v2(path,&p->db,SQLITE_OPEN_READWRITE|SQLITE_OPEN_CREATE|SQLITE_OPEN_NOFOLLOW,NULL)!=SQLITE_OK) fatal(p->db);
-    sqlite3_busy_timeout(p->db,2500);
+    /* Generation and adaptation share a transaction. Leave concurrent clients
+       time to finish a long reply on a CPU. */
+    sqlite3_busy_timeout(p->db,60000);
     run(p->db,"PRAGMA trusted_schema=OFF;PRAGMA foreign_keys=ON;PRAGMA cache_size=-384;"
         "CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY,data BLOB);"
         "CREATE TABLE IF NOT EXISTS fact(id INTEGER PRIMARY KEY AUTOINCREMENT,subject TEXT COLLATE NOCASE,rel TEXT,object TEXT COLLATE NOCASE,"
@@ -69,7 +72,7 @@ static void initialize(pulse *p) {
         "FROM fact a JOIN fact b ON a.subject=b.subject WHERE a.rel='is' AND a.polarity=1 AND b.rel='can' "
         "AND NOT EXISTS(SELECT 1 FROM fact c WHERE c.subject=a.subject AND c.rel='is' AND c.object=a.object AND c.polarity=-1) "
         "GROUP BY a.object,b.object HAVING support>=2;");
-    adapt_init(p);lm_init(p);
+    adapt_init(p);lm_init(p);v4_init(p);
     reason(p,"/auto-review");
 }
 static void load_chat(pulse *p) {
@@ -90,7 +93,7 @@ static void save_chat(pulse *p) {
     sqlite3_bind_blob(q,1,buf,sizeof buf,SQLITE_TRANSIENT);finish(q);
 }
 static void help(void) {
-    puts("Pulse 3 · offline terminal\n"
+    puts("Pulse 4 · offline terminal\n"
     "  Pip is a robin. A robin is a bird. A bird can fly.\n"
     "  Can Pip fly?     Why?      /facts    /patterns    /forget ID\n"
     "  /focus           /memory   /review   /ask         /new     /quit\n"
@@ -101,12 +104,12 @@ static void help(void) {
     "  /series 1 2 4 8  /bits 0101      /code TEXT         /text TEXT\n"
     "  /inspect FILE    /bytes FILE     /rgb FILE          /labels\n"
     "  /teach LABEL /inspect FILE       /teach LABEL /bits 0101    /unlabel ID\n"
-    "  /lm   /score TEXT   /complete PREFIX\n"
+    "  /lm   /score TEXT   /complete PREFIX   /tokens TEXT   /probe\n"
     "  /generate REQUEST   /solve REQUEST   /model    /learning    /predict WORDS    /reflect\n"
     "  /shorter    /normal    /longer    /correct ANSWER    /corrections\n"
     "  /forget-correction ID   /forget-patterns   /reader base   /reader evolved\n"
     "  /forget-chat ID  /status   /help\n"
-    "Flags: --temporary (unsaved), --core (no GRU updates or generation), --evolved (experimental reader), --bench.");
+    "Flags: --temporary (unsaved), --core (no neural updates or generation), --compact (GRU), --evolved (experimental reader), --bench.");
 }
 static int creative(const char *s) {
     const char *lead[]={"write ","explain ","draft ","compose ","summarize ","brainstorm ",
@@ -174,13 +177,13 @@ static void turn(pulse *p,char *line) {
     if (strcmp(s,"/why")&&strcasecmp(s,"why")&&strcasecmp(s,"why?")) p->evidence[0]=0;
     if (!strcmp(s,"/help")) {help();return;}
     if (!strcmp(s,"/new")) {
-        p->last_question[0]=p->history[0]=0;
+        p->last_question[0]=p->history[0]=0;p->history_tokens=0;
         mc_new(&p->session);memset(p->focus,0,sizeof p->focus);p->evidence[0]=0;
         puts("New context. Saved memories kept.");return;
     }
-    if (lm_command(p,s)||adaptation(p,s)) return;
+    if (v4_command(p,s)||lm_command(p,s)||adaptation(p,s)) return;
     if (!strncmp(s,"/complete ",10)) {
-        if (!generation_available(p)) {puts("Pulse GRU disabled.");return;}
+        if (!generation_available(p)) {puts("Generation disabled.");return;}
         p->literal=1;strcpy(p->pending,s+10);return;
     }
     if (!strcmp(s,"/reflect")) {reflect(p);return;}
@@ -226,7 +229,7 @@ static void turn(pulse *p,char *line) {
         puts("Use up to 383 bytes for core chat.");return;
     }
     if (explicit_request&&!generation_available(p)) {
-        puts("Pulse GRU disabled. Use /model to check the active engine.");return;
+        puts("Generation disabled. Use /model to check the active engine.");return;
     }
     if (chat&&!why&&(explicit_request||strncasecmp(s,"forget ",7))) {
         strcpy(p->learn,s);adapt_turn(p,s);
@@ -297,14 +300,18 @@ static int process(pulse *p,char *s) {
     if (!strcmp(s,"/quit")||!strcmp(s,"/exit")) return 0;
     p->raw=p->literal=p->review=0;p->learn[0]=0;
     run(p->db,"BEGIN IMMEDIATE");
-    lm_load(p);
+    /* Recovery must work even if a stored learner fails its checksum. */
+    if (strcmp(s,"/forget-patterns")) {lm_load(p);v4_load(p);}
     turn(p,s);
     if (*p->pending) {
         if (!p->literal&&!p->raw&&strchr(p->pending,'?')) reading(p,p->pending,2);
         generate_reply(p);
         p->excerpt[0]=p->citation[0]=0;
     }
-    if (p->learn[0]) lm_train(p,p->learn,NULL);
+    if (p->learn[0]) {
+        lm_train(p,p->learn,NULL);
+        v4_train(p,p->learn,NULL);
+    }
     run(p->db,"COMMIT");
     return 1;
 }
@@ -317,6 +324,7 @@ int main(int argc,char **argv) {
     if (argc>1 && !strcmp(argv[1],"--device")) {device();return 0;}
     while (i<argc) {
         if (!strcmp(argv[i],"--temporary")) p.temporary=1;
+        else if (!strcmp(argv[i],"--compact")) p.compact=1;
         else if (!strcmp(argv[i],"--core")) p.core=1;
         else if (!strcmp(argv[i],"--evolved")) select_architecture(1);
         else break;
@@ -336,7 +344,8 @@ int main(int argc,char **argv) {
         int tty=p.tty=isatty(0);
         if (tty) {
             printf("Pulse %s · %s · /help for commands · /quit to exit\n",TERM_VERSION,p.temporary?"temporary":"offline terminal");
-            puts(generation_available(&p)?"Pulse GRU · learns locally. /lm for weights, /generate for experimental text.":"Offline core ready.");
+            puts(p.core?"Offline core ready.":p.compact?"Pulse GRU · compact mode.":
+                 "Pulse Transformer · learns locally. /lm for weights, /generate for unverified text.");
             plan(&p,"/next");
         }
         while (1) {

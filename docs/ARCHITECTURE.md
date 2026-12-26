@@ -1,6 +1,6 @@
 # Architecture
 
-## Native terminal in v3
+## Native terminal in v4
 
 ```mermaid
 flowchart LR
@@ -8,10 +8,13 @@ flowchart LR
   Dispatch --> Graph[Observations and evidence paths]
   Dispatch --> Personal[Variable-order predictor and corrections]
   Personal --> Store
-  Dispatch --> Generate[Pulse character GRU]
-  Generate --> Adapt[Train decoder and test residual blocks]
+  Dispatch --> Generate[Byte BPE and Pulse Transformer]
+  Generate --> Reply[Sample a local reply]
+  Dispatch --> Adapt[Score and update personal output layers]
+  Adapt --> Generate
+  Dispatch --> Compact[Optional character GRU]
+  Compact --> Store
   Adapt --> Store
-  Reader --> Generate
   Dispatch --> Compare[Temporary order graph and proofs]
   Dispatch --> Reader[Shared ranker and selected specialist]
   Index[(Optional public index)] --> Reader
@@ -29,7 +32,7 @@ flowchart LR
   Dispatch --> Study[(Optional verified verses, read only)]
 ```
 
-The [terminal](../src/terminal) commits storage changes before any optional generation. It communicates with a local model over a Unix socket. See the [Pulse 3 architecture and evaluation](PULSE-3.md). See the [2.5 architecture review and self-improvement experiment](ARCHITECTURE-2.5.md), [terminal manual](TERMINAL.md) and [research notes](BRAIN.md).
+The [terminal](../src/terminal) loads the current personal weights, answers, then updates its predictors within one SQLite transaction. The executable embeds its own decoder. Neural output is never sent back to the command dispatcher or used as a training label. Exact corrections, local quotations and rule-based proofs keep their own provenance. See the [Pulse 4 model card](PULSE-4.md), [compact model](PULSE-LM.md), [reader architecture search](PULSE-3.md), [terminal manual](TERMINAL.md) and [research notes](BRAIN.md).
 
 ## Earlier browser editions
 

@@ -159,9 +159,10 @@ train-route:
 	node tools/train_route.cjs
 
 TERMINAL_SRC = src/terminal/main.c src/terminal/gru.c src/terminal/generate.c src/terminal/adapt.c src/terminal/reason.c src/terminal/compare.c src/terminal/plan.c src/terminal/inspect.c src/terminal/knowledge.c src/terminal/features.c src/terminal/selector.c src/terminal/reader.c src/sense.c src/device.c src/chat.c
+TERMINAL_SRC += src/terminal/bpe.c src/terminal/transformer.c src/terminal/dialogue.c src/terminal/personal.c src/terminal/weights.S
 TERMINAL_LIBS = -lsqlite3 -lm
 ifeq ($(shell uname -s),Darwin)
-TERMINAL_LIBS += -framework CoreFoundation -framework CoreGraphics -framework ImageIO
+TERMINAL_LIBS += -framework CoreFoundation -framework CoreGraphics -framework ImageIO -framework Accelerate
 endif
 .PHONY: terminal terminal-test terminal-study install
 terminal: build/pulse-terminal
@@ -173,10 +174,13 @@ build/gru_weights.h: models/PulseGRU.bin models/PulseGRU.json models/PulseWords.
 	$(PYTHON) -B tools/gru_header.py
 build/gru_words.h: build/gru_weights.h
 	@test -f $@ || $(PYTHON) -B tools/gru_header.py
-build/pulse-terminal: $(TERMINAL_SRC) src/terminal/gru.h build/gru_words.h src/terminal/pulse.h src/terminal/reading.h include/pulse_sense.h include/pulse_chat.h build/route.h build/reader_weights.h | build
+build/v4_verified.h: models/Pulse4.bin models/Pulse4.bpe models/Pulse4.json tools/v4/verify.py | build
+	$(PYTHON) -B tools/v4/verify.py
+build/pulse-terminal: $(TERMINAL_SRC) src/terminal/gru.h build/gru_words.h src/terminal/pulse.h src/terminal/reading.h include/pulse_sense.h include/pulse_chat.h build/route.h build/reader_weights.h build/v4_verified.h src/terminal/v4.h | build
 	$(CC) $(FLAGS) $(CFLAGS) -Ibuild $(TERMINAL_SRC) $(TERMINAL_LIBS) -o $@
 terminal-test: terminal
 	$(PYTHON) tests/terminal.py build/pulse-terminal
+	$(PYTHON) -B tests/v4.py build/pulse-terminal
 terminal-study:
 	$(PYTHON) tools/terminal_study.py
 .PHONY: terminal-reader train-reader evaluate-reader improve-reader
@@ -204,8 +208,11 @@ install: terminal
 
 .PHONY: terminal-check
 terminal-check: terminal-test
+	$(PYTHON) -B tests/v4_colab.py
 	$(PYTHON) -B tests/reader.py
 	$(PYTHON) -B tests/evolution.py
 	$(CC) $(FLAGS) -Ibuild -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer $(TERMINAL_SRC) $(TERMINAL_LIBS) -o build/terminal-sanitized
 	$(PYTHON) tests/terminal.py build/terminal-sanitized
 	$(PYTHON) -B tests/generation.py build/terminal-sanitized
+	build/terminal-sanitized --temporary /probe
+	build/terminal-sanitized --temporary 'Pip is a bird.'

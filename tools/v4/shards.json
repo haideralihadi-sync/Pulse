@@ -1,0 +1,172 @@
+[
+  {
+    "name": "daily",
+    "dataset": "HuggingFaceTB/smoltalk",
+    "sha": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+    "file": "data/everyday-conversations/train-00000-of-00001.parquet",
+    "size": 946449,
+    "digest": "32eec6e30ae3110302a70285a272088bd4f228026935dd8cb3efab90f9efb0f0",
+    "kind": "chat",
+    "cap": 10000
+  },
+  {
+    "name": "hermes",
+    "dataset": "HuggingFaceTB/smoltalk",
+    "sha": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+    "file": "data/openhermes-100k/train-00000-of-00001.parquet",
+    "size": 79236608,
+    "digest": "d4a8499389ab111c1751ce949ac13361c5dd0cec160e99a49d11ab431002f6fb",
+    "kind": "chat",
+    "cap": 100000
+  },
+  {
+    "name": "constraints",
+    "dataset": "HuggingFaceTB/smoltalk",
+    "sha": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+    "file": "data/smol-constraints/train-00000-of-00001.parquet",
+    "size": 16862908,
+    "digest": "3369eaff911d3511ee21561a3b8607e1acfd773a6ade80f4759490ffdcce7ba4",
+    "kind": "chat",
+    "cap": 60000
+  },
+  {
+    "name": "mathqa",
+    "dataset": "HuggingFaceTB/smoltalk",
+    "sha": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+    "file": "data/metamathqa-50k/train-00000-of-00001.parquet",
+    "size": 15570523,
+    "digest": "6243bca8a78ff78e79ed813bf024cb1147ca6683ad7c7d8af774d1a82db94a96",
+    "kind": "chat",
+    "cap": 50000
+  },
+  {
+    "name": "rewrite",
+    "dataset": "HuggingFaceTB/smoltalk",
+    "sha": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+    "file": "data/smol-rewrite/train-00000-of-00001.parquet",
+    "size": 38927074,
+    "digest": "12c7df2f0ec53fa35c329c1d10243cbb744bb04b6c52823db8e464835747ccba",
+    "kind": "chat",
+    "cap": 60000
+  },
+  {
+    "name": "magpie0",
+    "dataset": "HuggingFaceTB/smoltalk",
+    "sha": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+    "file": "data/smol-magpie-ultra/train-00000-of-00006.parquet",
+    "size": 232402904,
+    "digest": "512cb90bf3c8a6772e97c43977d10177b2726118a107eaf8de4797a604e09df8",
+    "kind": "chat",
+    "cap": 120000
+  },
+  {
+    "name": "magpie1",
+    "dataset": "HuggingFaceTB/smoltalk",
+    "sha": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+    "file": "data/smol-magpie-ultra/train-00001-of-00006.parquet",
+    "size": 233035425,
+    "digest": "abd9a7addee6a33448a887dfa8f2d405f3ad5ad25ed7a87b6bbebdce1232d0ab",
+    "kind": "chat",
+    "cap": 120000
+  },
+  {
+    "name": "magpie2",
+    "dataset": "HuggingFaceTB/smoltalk",
+    "sha": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+    "file": "data/smol-magpie-ultra/train-00002-of-00006.parquet",
+    "size": 232992813,
+    "digest": "f4271506f5ece9c1c1a5bcbaa9c5a39c7334be6830a2a25c1597985578751172",
+    "kind": "chat",
+    "cap": 120000
+  },
+  {
+    "name": "magpie3",
+    "dataset": "HuggingFaceTB/smoltalk",
+    "sha": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+    "file": "data/smol-magpie-ultra/train-00003-of-00006.parquet",
+    "size": 232333293,
+    "digest": "397604789df6e8c874a542a5f71db65838e829bdf0d61eeafeb119fed80bf517",
+    "kind": "chat",
+    "cap": 120000
+  },
+  {
+    "name": "summaries",
+    "dataset": "HuggingFaceTB/smoltalk",
+    "sha": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+    "file": "data/smol-summarize/train-00000-of-00001.parquet",
+    "size": 119245090,
+    "digest": "6fb82c0cb0b6bc4cc484057b035b59d83da8a32cd675379628bc7d295a139229",
+    "kind": "chat",
+    "cap": 65000
+  },
+  {
+    "name": "education",
+    "dataset": "HuggingFaceFW/fineweb-edu",
+    "sha": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+    "file": "sample/10BT/000_00000.parquet",
+    "size": 2152819114,
+    "digest": "b1ba7b2ce4cb5ea6ef42dca40263eabb85f37700d01693a68e9b30a31d78e871",
+    "kind": "text",
+    "cap": 210000
+  },
+  {
+    "name": "finemath",
+    "dataset": "HuggingFaceTB/finemath",
+    "sha": "e92b25a616738fe95dc186b64dfb19f9c8525594",
+    "file": "finemath-4plus/train-00000-of-00064.parquet",
+    "size": 286267316,
+    "digest": "5d0b26114b4cf309c82a4ba8f6f45857480b27812e23a46b61b45e8bbed61fe5",
+    "kind": "text",
+    "cap": 80000
+  },
+  {
+    "name": "essential",
+    "dataset": "EssentialAI/essential-web-v1.0",
+    "sha": "ce4eccc7e9604667b6d7f32cb6274b8b41f3113d",
+    "file": "data/crawl=CC-MAIN-2013-20/train-00000-of-04233.parquet",
+    "size": 245607213,
+    "digest": "abd33bec48c0e1ecd25be43ab3510849461c3aed524e18cb3fea00c885c2672d",
+    "kind": "text",
+    "cap": 90000
+  },
+  {
+    "name": "code",
+    "dataset": "HuggingFaceTB/smoltalk",
+    "sha": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+    "file": "data/self-oss-instruct/train-00000-of-00001.parquet",
+    "size": 26248881,
+    "digest": "abe65a89872c6f3f5de8d0bce50050dbacda1dd3037aedfec755ada5c9d5ff53",
+    "kind": "text",
+    "cap": 36000
+  },
+  {
+    "name": "cosmos",
+    "dataset": "HuggingFaceTB/smollm-corpus",
+    "sha": "3ba9d605774198c5868892d7a8deda78031a781f",
+    "file": "cosmopedia-v2/train-00000-of-00104.parquet",
+    "size": 1174424341,
+    "digest": "5a25721146377d6e7f288c244e991df93e672b8cc3e535fd4aac5da4cdb1491d",
+    "kind": "text",
+    "cap": 140000
+  },
+  {
+    "name": "nemo",
+    "dataset": "nvidia/Nemotron-Pretraining-Dataset-sample",
+    "sha": "3ad096e6394e487bb4f778733300da85275bb449",
+    "file": "Nemotron-CC-High-Quality/part_000000.parquet",
+    "size": 1389592,
+    "digest": "7a9447d76806aa0a3199d211e0a556dbf8b8018da9f5860b601a0b0333a86025",
+    "kind": "text",
+    "cap": 10000
+  },
+  {
+    "name": "nmath",
+    "dataset": "nvidia/Nemotron-Pretraining-Dataset-sample",
+    "sha": "3ad096e6394e487bb4f778733300da85275bb449",
+    "file": "Nemotron-CC-MATH/part_0000.parquet",
+    "size": 1746193,
+    "digest": "11653c872e46b5cc542660b2ad236c21c184dc97d2d416ffb5e7218aa315706b",
+    "kind": "text",
+    "cap": 10000
+  }
+]

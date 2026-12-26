@@ -4,7 +4,7 @@ Pulse GRU starts with random weights. It predicts one of 96 symbols at a time us
 
 ## Try it in an isolated session
 
-Run `pulse --temporary`. In that session, enter these lines one at a time.
+Run `pulse --compact --temporary`. In that session, enter these lines one at a time.
 
 ```text
 /lm
@@ -24,7 +24,7 @@ The checkpoint fingerprint and average surprise can change after each example. L
 - `/solve` tries the calculator and stored answers, then looks for evidence or asks for clarification. `/read QUESTION | TEXT` and `/think QUESTION | FACTS` use specialized algorithms.
 - `/generate` explicitly requests experimental text. Pulse samples three drafts with a spelling constraint and ranks them by conditional loss. A lower loss cannot verify a factual statement. `/complete` samples a single continuation without the vocabulary restriction. Sampling is deterministic for a given state and prefix. The model has no tool, network, file or shell interface.
 - `/shorter`, `/normal` and `/longer` adjust the maximum sample length. `/new` clears transient history. `--core` disables neural generation and neural updates but retains the previous rule and word learning features.
-- Saved data is local and unencrypted. Prefer `pulse --temporary` for an unsaved, isolated database. An ordinary session uses the pre-existing `~/.pulse-v2/memory.db`. The secret filter is a heuristic. Never rely on it to protect private material.
+- Saved data is local and unencrypted. Prefer `pulse --compact --temporary` for an unsaved, isolated database. An ordinary session uses the pre-existing `~/.pulse-v2/memory.db`. The secret filter is a heuristic. Never rely on it to protect private material.
 
 ## How the network can change
 

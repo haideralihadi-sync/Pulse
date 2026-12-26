@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as td:
 
 
     def chat(*lines, temporary=False):
-        result = subprocess.run([binary]+(['--temporary'] if temporary else []),
+        result = subprocess.run([binary,'--compact']+(['--temporary'] if temporary else []),
                                 input='\n'.join(lines)+'\n', capture_output=True,
                                 env=env, text=True, timeout=25, check=False)
         assert result.returncode==0 and not result.stderr, (result.stdout,result.stderr)

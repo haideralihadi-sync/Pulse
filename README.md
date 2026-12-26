@@ -1,13 +1,13 @@
-![Pulse 3](docs/assets/pulse.svg)
+![Pulse 4](docs/assets/pulse.svg)
 
-# Pulse 3.1.0 · Native terminal assistant
+# Pulse 4.0.0 · Offline terminal assistant
 
 [![Tests](https://github.com/haideralihadi-sync/Pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/haideralihadi-sync/Pulse/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/code-MIT-176448)](LICENSE)
 
-Pulse is an offline terminal assistant with its own 49,860-byte character language model. It learns local word patterns and updates neural weights as you chat. It can select evidence from a passage, trace an inference, remember a correction or propose a new hidden layer. Its language model is experimental. It cannot reliably answer general questions from its weights.
+Pulse runs a 43.66 million parameter Transformer in a native terminal. It has its own tokenizer and was trained from random weights. It can generate text, select evidence from a passage, trace a short inference and learn from corrections. Your conversations update a personal prediction layer on your device. Generated answers are experimental and can be wrong, repetitive or incoherent.
 
-[Native language model](docs/PULSE-LM.md) · [Reader architecture search](docs/PULSE-3.md) · [Terminal manual](docs/TERMINAL.md) · [Reader and Colab training](docs/READER.md) · [Design and brain research](docs/BRAIN.md) · [Architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Pulse 4 training and results](docs/PULSE-4.md) · [Terminal manual](docs/TERMINAL.md) · [Compact model](docs/PULSE-LM.md) · [Reader architecture search](docs/PULSE-3.md) · [Reader and Colab training](docs/READER.md) · [Architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## Install
 
@@ -48,7 +48,9 @@ Suggest one practical experiment for my project.
 /learning
 ```
 
-Try `/lm` to inspect the neural model or `/score TEXT` to measure the average surprise of a phrase. `/generate TEXT` samples experimental text with spelling constraints. `/complete TEXT` shows raw character generation. The native binary contains the trained parameters. It needs no external model, runtime service or network. See [training, evaluation and privacy](docs/PULSE-LM.md).
+Use `/generate TEXT` to try the Transformer, `/complete TEXT` to continue a passage and `/new` to start a fresh context. Try `/lm` to inspect changes in your personal weights or `/score TEXT` to measure prediction loss without learning the phrase. `/forget-patterns` resets the learned layers and word transitions. Saved corrections are managed separately through `/corrections`.
+
+The executable includes a 44 MB checkpoint and a 48.6 KB tokenizer. It runs locally without a server, network or other AI model. Use `pulse --compact` for the earlier character generator or `pulse --core` for the offline tools alone. See [training, evaluation and privacy](docs/PULSE-4.md).
 
 ## Compare several statements
 
@@ -63,7 +65,7 @@ Pulse identifies Mira and shows the two comparisons that establish the answer. W
 
 ## Read a passage offline
 
-Pulse 3 keeps the 17,952-byte base reader with five specialist heads, a verifier and a learned word table. Try a question and a passage in one turn.
+Pulse includes a 17,952-byte base reader with five specialist heads, a verifier and a learned word table. Try a question and a passage in one turn.
 
 ```sh
 pulse --temporary '/read When did the library open? | The library opened in 1998. It has a green roof.'

@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as td:
     state=Path(td).resolve()/'profile'
     env=dict(os.environ,HOME=td,PULSE_HOME=str(state),PULSE_LLAMA_SERVER='/invalid',PULSE_GGUF='/invalid')
     def chat(*lines,flags=()):
-        r=subprocess.run([binary,*flags],input='\n'.join(lines)+'\n',check=False,timeout=45,
+        r=subprocess.run([binary,'--compact',*flags],input='\n'.join(lines)+'\n',check=False,timeout=45,
                          capture_output=True,env=env,text=True)
         assert not r.returncode and not r.stderr,(r.stdout,r.stderr)
         return r.stdout

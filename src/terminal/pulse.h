@@ -9,7 +9,7 @@
 #include <ctype.h>
 #include "pulse_chat.h"
 #include "pulse_sense.h"
-#define TERM_VERSION "3.1.0"
+#define TERM_VERSION "4.0.0"
 #define TOPIC 80
 #define LINE 2048
 #define DEPTH 12
@@ -19,6 +19,8 @@ typedef struct {
     char dir[1024], focus[4][TOPIC], evidence[4096];
     char pending_subject[TOPIC],pending_action[TOPIC];
     int temporary,core,tty,brief,review,raw,literal;
+    int compact,history_tokens;
+    uint16_t dialogue[512];
     char excerpt[850],citation[380];
     char history[3200],pending[LINE],last_question[LINE],learn[LINE];
     mc_memory memory;
